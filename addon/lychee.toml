@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Scenario Inc.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Shared pacing for CI and local scans. Status and redirect checks stay strict.
+host_concurrency = 2
+host_request_interval = "500ms"
+retry_wait_time = 5

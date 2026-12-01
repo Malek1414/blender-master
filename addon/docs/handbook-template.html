@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Scenario Inc. -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scenario for Blender: user guide</title>
+<link rel="icon" href="images/favicon-16x16.png" sizes="16x16" type="image/png" media="(prefers-color-scheme: light)">
+<link rel="icon" href="images/favicon-dark-16x16.png" sizes="16x16" type="image/png" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="images/favicon-32x32.png" sizes="32x32" type="image/png" media="(prefers-color-scheme: light)">
+<link rel="icon" href="images/favicon-dark-32x32.png" sizes="32x32" type="image/png" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="images/favicon-196x196.png" sizes="196x196" type="image/png" media="(prefers-color-scheme: light)">
+<link rel="icon" href="images/favicon-dark-196x196.png" sizes="196x196" type="image/png" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png" sizes="152x152">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>{{style}}</style>
+<script>
+window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/handbook/page.js"></script>
+</head>
+<body>
+<a class="skip" href="#guide">Skip to guide</a>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="https://blender.scenario.com/">
+      <img src="images/scenario-wordmark.svg" alt="Scenario" width="112" height="28">
+      <span class="chip product">Blender</span>
+      <span class="chip version">{{version}}</span>
+    </a>
+    <div class="search" role="search">
+      <label class="visually-hidden" for="search-input">Search the guide</label>
+      <input id="search-input" type="search" placeholder="Search the guide" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel" id="search-panel" hidden>
+        <ul id="search-results" role="listbox" aria-label="Matching sections"></ul>
+        <p class="search-status" id="search-status" aria-live="polite"></p>
+      </div>
+    </div>
+    <nav class="site-nav" aria-label="Site">
+      <a class="optional" href="#install">Install</a>
+      <a href="https://blender.scenario.com/repo/">Downloads</a>
+      <a class="optional" href="https://github.com/scenario-labs/blender-plugin/releases">Changelog</a>
+      <a class="optional" href="https://github.com/scenario-labs/blender-plugin">GitHub</a>
+      <a class="button" href="https://app.scenario.com/">App Login</a>
+    </nav>
+  </div>
+</header>
+<div class="page">
+<nav class="toc" aria-label="Contents">
+  <details class="contents" open>
+  <summary class="eyebrow">Contents</summary>
+  {{toc}}
+  </details>
+</nav>
+<main id="guide">
+<p class="eyebrow">Scenario for Blender · Handbook</p>
+<article class="handbook">
+{{content}}
+</article>
+</main>
+</div>
+<footer class="site-footer">
+  <div class="bar">
+    <img src="images/scenario-wordmark.svg" alt="Scenario" width="92" height="23">
+    <span>Scenario for Blender {{version}}</span>
+    <a href="https://github.com/scenario-labs/blender-plugin">Source on GitHub</a>
+    <a href="https://github.com/scenario-labs/blender-plugin/blob/main/CHANGELOG.md">Release notes</a>
+    <a href="https://github.com/scenario-labs/blender-plugin/blob/main/docs/PRIVACY.md">Privacy</a>
+    <a href="USER_GUIDE.md">Markdown guide</a>
+    <span class="legal">GPL-3.0-or-later · Scenario is a trademark of Scenario Inc.</span>
+  </div>
+</footer>
+<script>
+(() => {
+  const contents = document.querySelector("details.contents");
+  const narrow = window.matchMedia("(max-width: 960px)");
+  const resize = () => { contents.open = !narrow.matches; };
+  resize();
+  narrow.addEventListener("change", resize);
+  contents.addEventListener("click", event => {
+    if (!narrow.matches && event.target.closest("summary")) event.preventDefault();
+    if (narrow.matches && event.target.closest("a[href^='#']")) contents.open = false;
+  });
+})();
+// Sideways strips get previous and next arrows on their edges and one dot per panel
+// below, lit for the panels in view; without script they still scroll.
+document.querySelectorAll(".lane-strip").forEach(strip => {
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const behavior = () => still.matches ? "auto" : "smooth";
+  const frame = document.createElement("div");
+  frame.className = "strip-frame";
+  strip.before(frame);
+  frame.append(strip);
+  const arrows = [["Previous panels", "←", -1], ["Next panels", "→", 1]].map(([label, arrow, step]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `strip-arrow ${step < 0 ? "prev" : "next"}`;
+    button.setAttribute("aria-label", label);
+    button.textContent = arrow;
+    button.addEventListener("click", () => strip.scrollBy({left: step * strip.clientWidth * 0.8, behavior: behavior()}));
+    frame.append(button);
+    return button;
+  });
+  const panels = [...strip.querySelectorAll(":scope > figure")];
+  const dots = document.createElement("div");
+  dots.className = "strip-dots";
+  const marks = panels.map(panel => {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    const name = panel.querySelector("figcaption a")?.textContent || "panel";
+    dot.setAttribute("aria-label", `Show the ${name} panel`);
+    dot.title = name;
+    dot.addEventListener("click", () => strip.scrollTo({
+      left: strip.scrollLeft + panel.getBoundingClientRect().left - strip.getBoundingClientRect().left,
+      behavior: behavior(),
+    }));
+    dots.append(dot);
+    return dot;
+  });
+  frame.after(dots);
+  const seen = new IntersectionObserver(entries => entries.forEach(entry => {
+    marks[panels.indexOf(entry.target)].classList.toggle("on", entry.intersectionRatio >= 0.5);
+  }), {root: strip, threshold: [0, 0.5, 1]});
+  panels.forEach(panel => seen.observe(panel));
+  const update = () => {
+    arrows[0].disabled = strip.scrollLeft <= 1;
+    arrows[1].disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1;
+  };
+  strip.addEventListener("scroll", update, {passive: true});
+  window.addEventListener("resize", update);
+  update();
+});
+// Select a screenshot to enlarge it; the close button, Escape or a click outside closes it.
+// Images inside links keep their link.
+(() => {
+  const dialog = document.createElement("dialog");
+  dialog.className = "lightbox";
+  dialog.setAttribute("aria-label", "Enlarged screenshot");
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "lightbox-close";
+  close.setAttribute("aria-label", "Close");
+  close.textContent = "×";
+  const figure = document.createElement("figure");
+  const large = document.createElement("img");
+  const caption = document.createElement("figcaption");
+  figure.append(large, caption);
+  dialog.append(close, figure);
+  document.body.append(dialog);
+  const open = image => {
+    large.src = image.currentSrc || image.src;
+    large.alt = image.alt;
+    caption.textContent = image.alt;
+    dialog.showModal();
+  };
+  document.querySelectorAll(".handbook img").forEach(image => {
+    if (image.closest("a")) return;
+    image.tabIndex = 0;
+    image.setAttribute("role", "button");
+    image.setAttribute("aria-label", `Enlarge: ${image.alt}`);
+    image.addEventListener("click", () => open(image));
+    image.addEventListener("keydown", event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      open(image);
+    });
+  });
+  close.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", event => {
+    if (!event.target.closest(".lightbox img, .lightbox figcaption")) dialog.close();
+  });
+})();
+</script>
+<script>{{search}}</script>
+</body>
+</html>

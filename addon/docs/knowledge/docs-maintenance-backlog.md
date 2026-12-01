@@ -1,0 +1,63 @@
+---
+{
+  "type": "Evidence",
+  "id": "docs-maintenance-backlog",
+  "title": "docs/maintenance/backlog.md evidence",
+  "evidence": {
+    "path": "docs/maintenance/backlog.md",
+    "coverage": "source-reviewed",
+    "reviewed_at": "2026-11-04",
+    "reviewed_revision": "a316f6a00c2c126d63e349f492fd9340d7ca7e3b",
+    "limits": "Source-reviewed against the implementation for each disposition row. Issue states, project-board fields and labels were not read from GitHub. No live Scenario call, native Blender run or desktop interaction.",
+    "sources": [
+      ".github/workflows/links-scheduled.yml",
+      ".github/workflows/links.yml",
+      "AGENTS.md",
+      "CONTRIBUTING.md",
+      "docs/RELEASING.md",
+      "docs/development/contributions.md",
+      "docs/index.md",
+      "blender_master/blender/capture.py",
+      "blender_master/blender/composer/draw.py",
+      "blender_master/blender/composer/modal.py",
+      "blender_master/blender/generation.py",
+      "blender_master/blender/mesh_export.py",
+      "blender_master/blender/model_picker.py",
+      "blender_master/blender/panels.py",
+      "blender_master/blender/params_ui.py",
+      "blender_master/blender/prompt_jobs.py",
+      "blender_master/blender/prompt_tools.py",
+      "blender_master/blender/props.py",
+      "blender_master/blender/render_commands.py",
+      "blender_master/blender/render_lanes.py",
+      "blender_master/blender/result_media.py",
+      "blender_master/blender/runtime.py",
+      "blender_master/blender/shot_planner.py",
+      "blender_master/blender/sign_in.py",
+      "blender_master/core/api/catalog.py",
+      "blender_master/core/api/model_filter.py",
+      "blender_master/core/api/sdk_adapter.py",
+      "blender_master/core/audio_waveform.py",
+      "blender_master/core/config.py",
+      "blender_master/core/jobs/audio_decode.py",
+      "blender_master/core/jobs/audio_player.py",
+      "blender_master/core/jobs/playback.py",
+      "blender_master/core/jobs/preview_scheduler.py",
+      "blender_master/core/jobs/results.py",
+      "blender_master/mcp/tools_blender.py",
+      "blender_master/mcp/tools_scenario.py",
+      "blender_master/prefs.py",
+      "tests/blender/test_mcp_result_previews.py",
+      "tests/blender/test_prompt_tools.py",
+      "tests/blender/test_result_media.py",
+      "tests/unit/test_prompt_results.py",
+      "tools/audit_payloads.py",
+      "tools/blender_env.py",
+      "tools/gui_screenshot.py",
+      "tools/test_blender.py"
+    ]
+  }
+}
+---
+
+Evidence for [the canonical document](../maintenance/backlog.md).

@@ -1,0 +1,344 @@
+{
+ "model": {
+  "id": "model_openai-gpt-image-2",
+  "userId": "apiu_FIXTURE0000000000000000",
+  "authorId": "apiu_FIXTURE0000000000000000",
+  "ownerId": "proj_FIXTURE00000000000000000",
+  "createdAt": "2026-04-22T08:57:03.106Z",
+  "updatedAt": "2026-08-21T16:57:39.268Z",
+  "name": "GPT Image 2",
+  "shortDescription": "GPT Image 2 by OpenAI. Best-in-class prompt adherence, crisp text rendering, and precise inpainting, now with transparent backgrounds (Preview), up to 4K resolution and flexible quality.",
+  "type": "custom",
+  "privacy": "public",
+  "capabilities": [
+   "txt2img",
+   "img2img"
+  ],
+  "source": "other",
+  "status": "trained",
+  "trainingProgress": {},
+  "parameters": {},
+  "trainingImagesNumber": 0,
+  "trainingImagePairs": [],
+  "tags": [
+   "GPT-Image",
+   "OpenAI",
+   "editing",
+   "sc:featured",
+   "sc:third-party"
+  ],
+  "collectionIds": [],
+  "exampleAssetIds": [
+   "asset_zyutsQP8zByJRuFmnTYHPJmU",
+   "asset_ZnpryoWdWcCERRHghUF8tNHy",
+   "asset_KNMnJwer9AVDpQamuLKxmcyT",
+   "asset_QTFCJKGaCknC5hpBLV9AShut",
+   "asset_JUsL7L5u3FCyw7bgkzkNWz48",
+   "asset_5DE3tfSqHDdd7F9uUexxLRVE",
+   "asset_QxSJYcQSd33a1GGtx2uCmrtH",
+   "asset_fGfadMq2S6s8c92cdH5fogqr",
+   "asset_QV2cTe3stXV8YT2FEPaojCWZ",
+   "asset_JLi3xukRM8cv3a2JRSHYFmRg",
+   "asset_gVYKeeYvwdokfhwDMpamevm4",
+   "asset_P7DD6iMForQqyTUePvGwFDuc",
+   "asset_dak1Emr7SrJBCpesUpCxiUsN",
+   "asset_1C9WhvCkuP4eEhbmv9uaeNGS",
+   "asset_NrQ3dbYoQt3faDEUeCuxuhdG",
+   "asset_36kEsYz8abtMjDdEaq6o3DqY",
+   "asset_XVq4jA3xSo7r6QPSosEe2ukH",
+   "asset_WDR4qeo2jGsFrSYwKShdJKT9",
+   "asset_Wmz8Up3HFkcTGdS7D3nw9zs3",
+   "asset_X9dmhs6pZYUFNLoxB1dKYvRx",
+   "asset_9H9nxYjpkEaV8RUAZE7Egd4Y",
+   "asset_SYRhVGsTx8sophFb9VEvFdS3",
+   "asset_x3vMg9ERtN9d8WfXWejsiZZi",
+   "asset_efo8vPsVUApynJX8NndFqo3h",
+   "asset_4AVB1A5Gbj1M8UKaa2Z936Dh",
+   "asset_WpgjbCiNskf3Rgrfj1Bzmbk2",
+   "asset_i8QxwmMkJwX8y9LHs51AFp94",
+   "asset_wYQn46DWGGqFWQa1DpUDMg6P",
+   "asset_o7fDV8a8fXA7xhnR6oYnNo3N",
+   "asset_PS84cJtikBts4kN2uaVwE6Q1",
+   "asset_XoGtnHRnH1YSoDqy91dUaEyw",
+   "asset_k6KwLvkEx3aDfVkHyC2AsPkA",
+   "asset_MvidA7Gv6eek8pF3B7yxh2cQ",
+   "asset_PZENt9p4sAbei5h9uESc6EEA",
+   "asset_QPvy5eRjDTsV29RtPYMd6pmD",
+   "asset_F3mQE5FUcqJ9asykG8Je91UR",
+   "asset_8e7nJxAz3V1fCJJ7KbYYKxxf",
+   "asset_Fq1uyU6FVuvGWokHLa16w1WM",
+   "asset_LikF4TALmZaF325MqUfN9rNa",
+   "asset_h18Nzz18yJX3bWsNomnvsA8k",
+   "asset_qiZXtMdEk18BMdUhDfJ7C4CX",
+   "asset_LKExGciifKc97FLWKPiSnRus",
+   "asset_WbEx3SqNkHgYytGjvzooryWF",
+   "asset_MPiqChWsV72dV6x33uQQYnys",
+   "asset_wakysJYSaG5Lm3TdEiTMmdHs",
+   "asset_Se8Hg2ZvPYXTsEXQB4chx1bo",
+   "asset_cGgAAQk1hfsmTahYtyB9rJK4",
+   "asset_8mc3x5x8291XoeRm6NU4sScZ",
+   "asset_6CQjEULEsv7uYmxCboZfHA7n",
+   "asset_7AY7spZJYC93f7TYX1EFQvzL",
+   "asset_CWScERbmNB13EsJmdvfjou7s",
+   "asset_DC4qrfNyjVFLuTM1AieAeQbs",
+   "asset_Asxc63ddUKCFgZ2aB2F1cjM1",
+   "asset_LWiQGXNXHyXSyCPzhy29dKY2",
+   "asset_2Q74F48S5KmiWPks8H7EjhBD",
+   "asset_6eZg5rdfbV1xXg87cy9QMZZG",
+   "asset_twgvmmUE7mKXFkCLKiY5Rxdk",
+   "asset_HZnzWyH9T8eT9KSM9Mnna7Sj",
+   "asset_cpqEejat1G61GMGzaYC8dH4A",
+   "asset_8iXRCsNQzqtmZomSRxpstour",
+   "asset_BvhQPiXVrZryE5z8YQcUo9hu",
+   "asset_2tLvovir42h7bG6XrzX8egAF",
+   "asset_bWm795EffAvtbdLQYusiqbFp",
+   "asset_DfBDwbZZ6BrorrJiBXmuGnAg",
+   "asset_e69zYT3yj8aeMivu4u51zvqs",
+   "asset_cQFcqVzyuisycmcKWTdsoFr8",
+   "asset_B6dvWWFHSuVaTWREcYoV6PzN",
+   "asset_fomJSW5vSid7MnTKAt9V59Dy",
+   "asset_T5doth1y23GHDNHCTZo6vW6h",
+   "asset_wLNBKiB6N75622QiYb32SQzb",
+   "asset_XVapUYsY22cXqQV54hxGwGxZ",
+   "asset_JUwYdvrdHjKM9MHJJf9vyifA",
+   "asset_ew5mhsUHcXeDCCWYcXJjJ6fm",
+   "asset_6NxePxMhb4D2NXVftMc5LBCk",
+   "asset_yeYYtirqJ5ELMZmQ9hf3DQqZ",
+   "asset_JigjYZWB829jF8uFLxKeHx7E",
+   "asset_acFpHm55Qhcw1CsHm7mbMzV9",
+   "asset_tMokdAGRf39TqNYRH2RcFaDy",
+   "asset_xKkVeizwgFjfuRV3RJ8EAvAa",
+   "asset_g6T53bw5Er8mZMTRrfgALGKE",
+   "asset_VnCeo9WHoTqf1g2EqbNfoqrE",
+   "asset_1YJCdJp6RNqn2N4ApW8wdzp7",
+   "asset_VHb22BGAgEdCYzRK23kiCgDe",
+   "asset_MzjCUQPvevDomGK18KdTnAp6",
+   "asset_mpqA6vphyxvp2gyd6V3A1c6y",
+   "asset_gXMHG7v242WWSvVomqFR14oN",
+   "asset_HBWyYGDCevxBKwGhFntN3ZNy",
+   "asset_oNU7rY4A1rsZT5ndxnh4Lfjp",
+   "asset_3rHouR7YUnYoDAyNdtb5Hbf1",
+   "asset_iuQRfohGWBpEFzwj5HxwSm4A",
+   "asset_saJsVEXduDRsJ6JhS5TG2qGy",
+   "asset_4nh8xQyT6LjWniwjWb5c2JiH",
+   "asset_YpdidbmuVjnZVc8Kyi9pMJU6",
+   "asset_34ou51qY1g9vCnUEJyTtkCZ6",
+   "asset_ExxLHAi75AnCtqe6issDChp1",
+   "asset_i5R4fayn6dZu3cxjPoShbfSY",
+   "asset_dRXeqjgo9W3TWQU72fJ63AmT",
+   "asset_XZHZV7pPcxm681WjQnP3uMVU",
+   "asset_SpwETBMqRsmoQT7EkiKHBsDY",
+   "asset_yCgXL1AjQ6kUG6AU53rj6qir",
+   "asset_5WxoxXrhNtJipLuTmmFaDrLb",
+   "asset_VRfu9cnA4NHJwg7PriS7J41K",
+   "asset_K9rDwXMdchLcg5C3mPGze242",
+   "asset_nxPdkN4qWWQXzUqFghjVopMP",
+   "asset_uQJNpBcCxugUNU62nMkMFAcf",
+   "asset_WMZ5LqEvGrADXh1hho5wW8WT",
+   "asset_F2JknQzM27ma1C73GXeazAfL",
+   "asset_oQx8u1KwTauzAyz67wRaavaP",
+   "asset_YYGa95RTck39bfKx1mYb8iJp"
+  ],
+  "custom": true,
+  "accessRestrictions": 25,
+  "complianceMetadata": {
+   "enterpriseStatus": "Ready",
+   "licenseTerms": "https://openai.com/policies/services-agreement/",
+   "modelProvider": "OpenAI",
+   "subProcessor": "Provider",
+   "dataProcessingComment": "temporaryRetention",
+   "maintainer": "Scenario"
+  },
+  "inputs": [
+   {
+    "description": "Text description of desired generation or edit.",
+    "label": "Prompt",
+    "maxLength": 32000,
+    "name": "prompt",
+    "costImpact": false,
+    "prompt": true,
+    "required": {
+     "always": true
+    },
+    "type": "string",
+    "promptSpark": true
+   },
+   {
+    "description": "Reference images for editing.",
+    "kind": "image",
+    "label": "Reference Images",
+    "maxLength": 10,
+    "name": "referenceImages",
+    "costImpact": true,
+    "parent": true,
+    "required": {
+     "ifDefined": {
+      "mask": {
+       "message": "A reference image is required when a mask is provided."
+      }
+     }
+    },
+    "type": "file_array"
+   },
+   {
+    "backgroundBehavior": "opaque",
+    "description": "Mask image for inpainting. The image to edit and the mask must use the same format and dimensions. The mask must include an alpha channel\u2014if you create the mask in an image editor, export or save it with alpha preserved.",
+    "kind": "image",
+    "label": "Mask",
+    "name": "mask",
+    "costImpact": false,
+    "parent": true,
+    "type": "file",
+    "maskFrom": "referenceImages"
+   },
+   {
+    "description": "Number of images to generate",
+    "default": 1,
+    "group": "Settings",
+    "label": "Image Count",
+    "max": 10,
+    "min": 1,
+    "name": "numOutputs",
+    "costImpact": true,
+    "step": 1,
+    "type": "number"
+   },
+   {
+    "description": "Output width in pixels.",
+    "group": "Settings",
+    "label": "Width",
+    "max": 3840,
+    "min": 16,
+    "name": "width",
+    "costImpact": true,
+    "step": 16,
+    "type": "number"
+   },
+   {
+    "description": "Output height in pixels.",
+    "group": "Settings",
+    "label": "Height",
+    "max": 3840,
+    "min": 16,
+    "name": "height",
+    "costImpact": true,
+    "step": 16,
+    "type": "number"
+   },
+   {
+    "allowedValues": [
+     "auto",
+     "high",
+     "medium",
+     "low"
+    ],
+    "description": "Generation quality",
+    "default": "auto",
+    "group": "Settings",
+    "label": "Quality",
+    "name": "quality",
+    "costImpact": true,
+    "type": "string"
+   },
+   {
+    "allowedValues": [
+     "auto",
+     "opaque",
+     "transparent"
+    ],
+    "description": "Background option. Transparent is in Preview.",
+    "default": "auto",
+    "group": "Settings",
+    "label": "Background",
+    "name": "background",
+    "costImpact": false,
+    "type": "string"
+   }
+  ],
+  "uiConfig": {
+   "selects": {
+    "background": {
+     "opaque": "Opaque",
+     "transparent": "Transparent",
+     "auto": "Auto"
+    },
+    "quality": {
+     "auto": "Auto",
+     "high": "High",
+     "medium": "Medium",
+     "low": "Low"
+    }
+   },
+   "resolutionComponent": {
+    "widthInput": "width",
+    "presets": [
+     {
+      "width": 1440,
+      "height": 3360,
+      "label": "9:21 (1440x3360)"
+     },
+     {
+      "label": "9:16 (2160x3840)",
+      "width": 2160,
+      "height": 3840
+     },
+     {
+      "width": 1088,
+      "height": 1920,
+      "label": "9:16 (1088x1920)"
+     },
+     {
+      "width": 1024,
+      "label": "2:3 (1024x1536)",
+      "height": 1536
+     },
+     {
+      "label": "3:4 (1536x2048)",
+      "width": 1536,
+      "height": 2048
+     },
+     {
+      "height": 1024,
+      "label": "1:1 (1024x1024)",
+      "width": 1024
+     },
+     {
+      "height": 2048,
+      "label": "1:1 (2048x2048)",
+      "width": 2048
+     },
+     {
+      "width": 2048,
+      "label": "4:3 (2048x1536)",
+      "height": 1536
+     },
+     {
+      "label": "3:2 (1536x1024)",
+      "width": 1536,
+      "height": 1024
+     },
+     {
+      "height": 1152,
+      "width": 2048,
+      "label": "16:9 (2048x1152)"
+     },
+     {
+      "label": "16:9 (3840x2160)",
+      "width": 3840,
+      "height": 2160
+     },
+     {
+      "label": "21:9 (3360x1440)",
+      "width": 3360,
+      "height": 1440
+     },
+     {
+      "label": "Auto"
+     }
+    ],
+    "label": "Dimensions",
+    "heightInput": "height"
+   }
+  }
+ }
+}
