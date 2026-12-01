@@ -1,0 +1,11 @@
+{
+  "model_id": "model_bytedance-seedance-2-5",
+  "mode": "edit",
+  "parameters": {
+    "prompt": "@video1 is the sole timeline master. Replace only the lamp.",
+    "referenceVideos": ["asset_source"],
+    "duration": 12,
+    "resolution": "720p",
+    "aspectRatio": "9:16"
+  }
+}

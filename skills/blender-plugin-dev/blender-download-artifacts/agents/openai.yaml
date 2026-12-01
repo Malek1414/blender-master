@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Scenario Inc.
+# SPDX-License-Identifier: GPL-3.0-or-later
+interface:
+  short_description: "Download current PR artifacts: <prnumber>"
+  default_prompt: "$blender-download-artifacts <prnumber>"
+
+policy:
+  allow_implicit_invocation: false

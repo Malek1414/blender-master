@@ -1,0 +1,136 @@
+{
+  "manifest_version": "1.0",
+  "skill": "scenario-seedance-2-5-video",
+  "skill_version": "1.0.0",
+  "created_at": null,
+  "workspace": {
+    "team_name": null,
+    "team_id": null,
+    "project_name": null,
+    "project_id": null
+  },
+  "model_name": "Seedance 2.5",
+  "model_id": "model_bytedance-seedance-2-5",
+  "schema": {
+    "retrieved_at": null,
+    "drift_detected": null,
+    "drift_notes": null
+  },
+  "mode": "reference",
+  "creative": {
+    "objective": "brand and product example",
+    "platform": "vertical short-form example",
+    "audience": "sample audience",
+    "duration_seconds": 20,
+    "prompt_version": "v1",
+    "primary_message": "One reusable bottle moves from reveal through demonstration to a clean hero frame.",
+    "primary_cta": "Add approved CTA in post-production.",
+    "measurement_hypothesis": "A mechanism-first demonstration may improve qualified mid-video retention compared with a static beauty shot.",
+    "representation": "Fictional unbranded production example"
+  },
+  "parameters": {
+    "prompt": "Goal: Create a 20-second vertical demonstration of one unbranded cobalt reusable bottle. @image1 defines the bottle geometry and cobalt color only; exclude its background, lighting, printed text, and camera angle. @video1 defines one slow clockwise rotation and camera pace only; exclude subject identity, setting, audio, captions, and color grade. @audio1 defines beat spacing only; exclude voice, melody, lyrics, and recording identity. Invariants: exactly one bottle, unchanged cap and silhouette, physically credible reflections, no logo or text. 0 to 1 second: reveal the bottle already centered; camera locked; end with the full silhouette clear. 1 to 5 seconds: a cyan edge light traces the cap; one slow dolly-in; end with the cap centered and fully visible. 5 to 13 seconds: the bottle performs the clockwise rotation from @video1; camera locked; end at a three-quarter view. 13 to 17 seconds: one condensation highlight travels down the bottle; one slow truck right; end with the highlight at the base. 17 to 20 seconds: settle into a stable centered hero frame with clean lower space for a post-produced CTA; one gentle dolly-out; end with all geometry visible. Premium controlled studio reflections on a dark matte set. Generate no native audio. Add an authorized sound mix and exact typography in post-production.",
+    "referenceImages": [
+      "asset_sample_product"
+    ],
+    "referenceVideos": [
+      "asset_sample_motion"
+    ],
+    "referenceAudio": [
+      "asset_sample_rhythm"
+    ],
+    "duration": 20,
+    "resolution": "720p",
+    "aspectRatio": "9:16",
+    "generateAudio": false,
+    "outputFormat": "mp4"
+  },
+  "reference_map": [
+    {
+      "asset_id": "asset_sample_product",
+      "tag": "@image1",
+      "array_position": 1,
+      "primary_role": "product identity",
+      "inherit": [
+        "single-bottle silhouette",
+        "cap geometry",
+        "cobalt color"
+      ],
+      "exclude": [
+        "background",
+        "lighting",
+        "printed text",
+        "camera angle"
+      ],
+      "rights_status": "confirm before any real use"
+    },
+    {
+      "asset_id": "asset_sample_motion",
+      "tag": "@video1",
+      "array_position": 1,
+      "primary_role": "rotation motion",
+      "inherit": [
+        "slow clockwise rotation",
+        "motion pace"
+      ],
+      "exclude": [
+        "subject identity",
+        "setting",
+        "audio",
+        "captions",
+        "color grade"
+      ],
+      "rights_status": "confirm before any real use"
+    },
+    {
+      "asset_id": "asset_sample_rhythm",
+      "tag": "@audio1",
+      "array_position": 1,
+      "primary_role": "beat timing",
+      "inherit": [
+        "beat spacing"
+      ],
+      "exclude": [
+        "voice",
+        "melody",
+        "lyrics",
+        "recording identity"
+      ],
+      "rights_status": "confirm before any real use"
+    }
+  ],
+  "rights": {
+    "generation_status": "unresolved example",
+    "publication_status": "unresolved example",
+    "required_human_approvals": [
+      "reference media",
+      "product representation",
+      "audio mix",
+      "commercial release"
+    ]
+  },
+  "spend": {
+    "ceiling_cu": null,
+    "variant_count": 1,
+    "dry_run_estimate_cu": null,
+    "discount": null,
+    "paid_run_authorized": false,
+    "authorized_by": null
+  },
+  "run": {
+    "job_id": null,
+    "output_asset_ids": [],
+    "latency_seconds": null,
+    "known_cost_cu": null,
+    "status": "not started"
+  },
+  "qa": {
+    "visual": "not run",
+    "audio": "not run",
+    "rights": "not run",
+    "disposition": "not generated",
+    "human_release_approval": false,
+    "reroll_hypothesis": null,
+    "single_changed_variable": null
+  }
+}

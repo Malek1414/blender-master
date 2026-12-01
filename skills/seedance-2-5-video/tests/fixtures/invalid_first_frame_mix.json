@@ -1,0 +1,11 @@
+{
+  "model_id": "model_bytedance-seedance-2-5",
+  "mode": "first_frame",
+  "parameters": {
+    "prompt": "Animate the opening frame.",
+    "image": "asset_first",
+    "referenceImages": ["asset_other"],
+    "duration": 15,
+    "resolution": "720p"
+  }
+}

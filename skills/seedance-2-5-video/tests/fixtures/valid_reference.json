@@ -1,0 +1,14 @@
+{
+  "model_id": "model_bytedance-seedance-2-5",
+  "mode": "reference",
+  "parameters": {
+    "prompt": "@image1 defines the single product. @video1 defines camera motion only.",
+    "referenceImages": ["asset_product"],
+    "referenceVideos": ["asset_motion"],
+    "duration": 20,
+    "resolution": "720p",
+    "aspectRatio": "9:16",
+    "generateAudio": false,
+    "outputFormat": "mp4"
+  }
+}

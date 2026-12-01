@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scenario Seedance 2.5 Video"
+  short_description: "Create Seedance 2.5 videos through Scenario MCP"
+  default_prompt: "Use $scenario-seedance-2-5-video to plan, validate, generate, and inspect a 15 to 30 second Seedance 2.5 video through Scenario MCP."
