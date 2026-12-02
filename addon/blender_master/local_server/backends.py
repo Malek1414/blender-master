@@ -415,10 +415,13 @@ class ComfyBackend:
 
     name = "comfyui"
 
-    def __init__(self, url, weights=None, timeout=3600):
+    def __init__(self, url, weights=None, timeout=3600, video_timeout=6 * 3600):
         self.url = url.rstrip("/")
         self.weights = {**DEFAULT_WEIGHTS, **(weights or {})}
         self.timeout = timeout
+        # Video models can take an hour or more on a laptop GPU (Wan VACE 1.3B on an M2:
+        # about 200 s per step), so their jobs may run longer than images.
+        self.video_timeout = video_timeout
         self.client_id = uuid.uuid4().hex
         self._info = {}
 
@@ -516,8 +519,15 @@ class ComfyBackend:
         )
         return (reply.get("subfolder") + "/" if reply.get("subfolder") else "") + reply["name"]
 
-    def execute(self, workflow, context, *, start=0.0, span=1.0):
+    def _interrupt(self):
+        try:
+            self._json("/interrupt", {})
+        except (OSError, ValueError):
+            pass
+
+    def execute(self, workflow, context, *, start=0.0, span=1.0, timeout=None):
         """Queue a prompt, wait for it and return its output files as (name, bytes)."""
+        timeout = timeout or self.timeout
         try:
             reply = self._json("/prompt", {"prompt": workflow, "client_id": self.client_id})
         except urllib.error.HTTPError as error:
@@ -533,10 +543,7 @@ class ComfyBackend:
         began = time.monotonic()
         while True:
             if context.canceled():
-                try:
-                    self._json("/interrupt", {})
-                except (OSError, ValueError):
-                    pass
+                self._interrupt()
                 raise Canceled()
             history = self._json(f"/history/{prompt_id}").get(prompt_id)
             if history:
@@ -550,8 +557,12 @@ class ComfyBackend:
                 if status.get("completed", True):
                     return self._collect(history.get("outputs", {}))
             elapsed = time.monotonic() - began
-            if elapsed > self.timeout:
-                raise JobFailed("ComfyUI took too long to finish")
+            if elapsed > timeout:
+                self._interrupt()  # never leave ComfyUI busy with a job nobody waits for
+                raise JobFailed(
+                    "ComfyUI took too long to finish",
+                    "Try a shorter clip, or point the ComfyUI URL at a faster GPU",
+                )
             context.progress(start + span * min(0.95, elapsed / (elapsed + 30)))
             time.sleep(0.5)
 
@@ -747,7 +758,7 @@ class ComfyBackend:
             workflow = load_workflow("wan22_i2v", values)
         else:
             workflow = load_workflow("wan22_t2v", values)
-        files = self.execute(workflow, context, span=0.9)
+        files = self.execute(workflow, context, span=0.9, timeout=self.video_timeout)
         frames = []
         size = None
         for name, data in files:
@@ -813,7 +824,7 @@ class ComfyBackend:
                 "inputs": {"image": self.upload_image(*reference)},
             }
             workflow["7"]["inputs"]["reference_image"] = ["13", 0]
-        files = self.execute(workflow, context, span=0.9)
+        files = self.execute(workflow, context, span=0.9, timeout=self.video_timeout)
         frames = []
         size = None
         for name, data in files:

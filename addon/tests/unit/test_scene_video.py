@@ -246,3 +246,36 @@ def comfy_without_vace():
     yield f"http://127.0.0.1:{server.server_address[1]}"
     server.shutdown()
     server.server_close()
+
+
+class BusyComfy(FakeComfy):
+    """A ComfyUI that never finishes and records interrupts."""
+
+    interrupts = []
+
+    def do_GET(self):
+        if self.path.startswith("/history/"):
+            return self._reply({})
+        return super().do_GET()
+
+    def do_POST(self):
+        if self.path == "/interrupt":
+            BusyComfy.interrupts.append(True)
+            return self._reply({})
+        return super().do_POST()
+
+
+def test_a_timeout_stops_the_comfyui_job_and_video_gets_a_longer_limit():
+    BusyComfy.interrupts.clear()
+    server = ThreadingHTTPServer(("127.0.0.1", 0), BusyComfy)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        backend = backends.ComfyBackend(f"http://127.0.0.1:{server.server_address[1]}")
+        assert backend.video_timeout >= 4 * backend.timeout
+        context = backends.Context({}, lambda fraction: None, lambda: False)
+        with pytest.raises(backends.JobFailed) as failed:
+            backend.execute({"1": {}}, context, timeout=0.3)
+        assert failed.value.hint and BusyComfy.interrupts
+    finally:
+        server.shutdown()
+        server.server_close()
