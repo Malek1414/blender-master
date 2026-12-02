@@ -7,7 +7,7 @@ Render Video: playblast of the timeline + images (first frame, styles) + look ->
 Uploaded scene/first-frame snapshots are required before the final quote.
 Prompt Spark has a separate exact-price approval before the final render quote."""
 
-from ..core.api.catalog import tagged_video_model
+from ..core.api.catalog import LOCAL_MODELS, LOCAL_SCENE_VIDEO_MODEL, tagged_video_model
 from ..core.scene import capture_plan, render_prompt
 
 
@@ -188,7 +188,12 @@ def decorate(scene, lane, lane_state, schema, request, for_estimate):
         and (item.kind or "image") == "image"
     )
     style_count = max(0, image_count - 1)
-    if lane == "render_video":
+    if request.model_id in LOCAL_MODELS:
+        # The local models read a plain description; the clip or capture already fixes the layout.
+        # Prompt Spark runs on the Scenario cloud, so the look is the prompt as written.
+        request.spark = None
+        prompt = render_prompt.local_prompt(look)
+    elif lane == "render_video":
         tagged = tagged_video_model(request.model_id)
         request.spark = (
             None
@@ -334,6 +339,19 @@ def _draw_first_frame(box, lane_state, schema):
         box.label(text="From a saved result", icon="FILE_REFRESH")
 
 
+def _draw_depth_pass(box, lane_state):
+    """The Depth pass toggle, and what it needs: the scene camera, and a model that reads depth."""
+    row = box.row(align=True)
+    row.enabled = lane_state.capture_source == "CAMERA"
+    row.prop(lane_state, "depth_pass")
+    if lane_state.capture_source != "CAMERA":
+        box.label(text="Depth pass captures the scene camera", icon="INFO")
+    elif lane_state.depth_pass:
+        box.label(text="Captures exact depth: white near, black far", icon="INFO")
+    elif lane_state.model_id == LOCAL_SCENE_VIDEO_MODEL:
+        box.label(text="Turn on Depth pass for the most realistic result", icon="INFO")
+
+
 def draw_render_image_lane(layout, context):
     from . import capture, generation, panels, params_ui, render_references
 
@@ -346,6 +364,7 @@ def draw_render_image_lane(layout, context):
     width, height = capture.capture_size(context, capture_source(lane_state, "render_image"))
     box.label(text=f"Captures a {width}x{height} still")
     box.prop(lane_state, "force_solid")
+    _draw_depth_pass(box, lane_state)
     panels.draw_model_row(layout, lane_state, "render_image")
     schema = generation.schema_for(lane_state.model_id)
     if schema is None:
@@ -379,6 +398,7 @@ def draw_render_video_lane(layout, context):
     row = box.row(align=True)
     row.prop(lane_state, "force_solid")
     row.prop(lane_state, "match_timeline")
+    _draw_depth_pass(box, lane_state)
     # with Match timeline on, the model's duration drives the capture length; the camera-path section states it below.
     try:
         from . import shot_planner

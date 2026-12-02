@@ -319,8 +319,13 @@ def capture_size(context, source):
     )
 
 
-def unavailable_reason(context, source, camera=None):
+def unavailable_reason(context, source, camera=None, depth=False):
     """Why this source cannot be captured now, in words for the user, else None; reads, never captures."""
+    if depth:
+        scene = context.scene
+        if camera or scene.camera or any(o.type == "CAMERA" for o in scene.objects):
+            return None
+        return "Add a camera to capture a depth pass"
     if bpy.app.background:
         return "Viewport and camera captures require the Blender GUI"
     if source.removesuffix("_CLIP") == "CAMERA":
@@ -351,12 +356,13 @@ def capture_still(
     height=None,
     force_solid=False,
     runner=None,
+    depth=False,
 ):
+    """A still of the viewport or camera; with `depth`, the camera's exact depth pass."""
     scene = context.scene
     saved = RenderSettings.snapshot(scene)
-    runner = runner or _default_runner
     try:
-        _prepare_source(scene, source, camera)
+        _prepare_source(scene, "CAMERA" if depth else source, camera)
         r = scene.render
         if width and height:
             r.resolution_x, r.resolution_y = int(width), int(height)
@@ -366,8 +372,16 @@ def capture_still(
         r.image_settings.color_mode = "RGB"
         r.use_stamp = False
         r.filepath = str(path)
-        with _Overlays(context, force_solid):
-            runner("still", context, scene)
+        if depth:
+            from . import depth_pass
+
+            frame = scene.frame_current
+            near, far = depth_pass.measure(scene, scene.camera, frame, frame)
+            with depth_pass.DepthPass(scene, near, far):
+                (runner or depth_pass.render_runner)("still", context, scene)
+        else:
+            with _Overlays(context, force_solid):
+                (runner or _default_runner)("still", context, scene)
         return str(path)
     finally:
         saved.restore(scene)
@@ -384,10 +398,14 @@ def capture_playblast(
     frame_end=None,
     force_solid=False,
     runner=None,
+    depth=False,
 ):
+    """A clip of the viewport or camera; with `depth`, the camera's exact depth pass.
+
+    A depth clip uses one depth range for every frame, so it never flickers.
+    """
     scene = context.scene
     saved = RenderSettings.snapshot(scene)
-    runner = runner or _default_runner
     fps = scene.render.fps / (scene.render.fps_base or 1.0)
     start, end, seconds = capture_plan.frame_span(
         frame_start if frame_start is not None else scene.frame_start,
@@ -398,7 +416,7 @@ def capture_playblast(
         preview_end=scene.frame_preview_end,
     )
     try:
-        _prepare_source(scene, source, camera)
+        _prepare_source(scene, "CAMERA" if depth else source, camera)
         r = scene.render
         r.resolution_x, r.resolution_y, r.resolution_percentage = int(width), int(height), 100
         r.pixel_aspect_x = r.pixel_aspect_y = 1.0
@@ -410,15 +428,24 @@ def capture_playblast(
             _set_preview_range(scene, False)
         scene.frame_start, scene.frame_end = start, end
         r.filepath = str(path)
-        with _Overlays(context, force_solid):
-            runner("animation", context, scene)
-        return {
+        info = {
             "path": str(path),
             "frame_start": start,
             "frame_end": end,
             "seconds": seconds,
             "fps": fps,
         }
+        if depth:
+            from . import depth_pass
+
+            near, far = depth_pass.measure(scene, scene.camera, start, end)
+            with depth_pass.DepthPass(scene, near, far):
+                (runner or depth_pass.render_runner)("animation", context, scene)
+            info["depth_range"] = (near, far)
+        else:
+            with _Overlays(context, force_solid):
+                (runner or _default_runner)("animation", context, scene)
+        return info
     finally:
         saved.restore(scene)
 

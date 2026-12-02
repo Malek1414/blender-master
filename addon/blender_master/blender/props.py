@@ -498,6 +498,16 @@ class ScenarioLaneState(bpy.types.PropertyGroup):
         default=False,
         description="Capture with solid single-colour shading so the model reads shapes and motion, not materials",
     )
+    depth_pass: BoolProperty(
+        name="Depth pass",
+        default=False,
+        description=(
+            "Capture exact depth from the scene camera (white near, black far) instead of the "
+            "look. The video model then paints a realistic shot that keeps your layout, camera "
+            "and motion. Best with Local Scene to Video"
+        ),
+        update=_on_prompt_update,
+    )
     capture_source: EnumProperty(
         name="Source",
         items=[

@@ -34,6 +34,7 @@ _FIELDS = {
     "look": ("prompt", str),
     "capture_source": ("capture_source", str),
     "force_solid": ("force_solid", bool),
+    "depth_pass": ("depth_pass", bool),
     "spark_enabled": ("spark_enabled", bool),
     "first_frame_path": ("first_frame_path", str),
     "use_first_frame": ("use_first_frame", bool),

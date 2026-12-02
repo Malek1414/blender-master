@@ -106,7 +106,7 @@ def agent_upload_path(path):
     )
 
 
-def capture_upload(context, *, source="VIEWPORT", camera=None, force_solid=False):
+def capture_upload(context, *, source="VIEWPORT", camera=None, force_solid=False, depth=False):
     """Capture into private temporary storage retained through asynchronous staging."""
     from . import capture, mesh_export, mesh_provenance, runtime
 
@@ -145,8 +145,11 @@ def capture_upload(context, *, source="VIEWPORT", camera=None, force_solid=False
             finally:
                 settings.restore(context.scene)
         else:
-            if bpy.app.background:
+            depth = bool(depth) and source.startswith("CAMERA")
+            if bpy.app.background and not depth:
                 raise ScenarioError(0, "Viewport and camera captures require the Blender GUI")
+            if depth and (reason := capture.unavailable_reason(context, source, camera, depth=True)):
+                raise ScenarioError(0, reason)
             capture_fn = capture.capture_playblast if kind == "video" else capture.capture_still
             width, height = capture.capture_size(context, source)
             capture_fn(
@@ -157,6 +160,7 @@ def capture_upload(context, *, source="VIEWPORT", camera=None, force_solid=False
                 width=width,
                 height=height,
                 force_solid=force_solid,
+                depth=depth,
             )
         admitting = True
         return owner.start(

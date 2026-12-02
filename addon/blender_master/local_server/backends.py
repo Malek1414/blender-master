@@ -180,6 +180,8 @@ class ProceduralBackend:
             return self._mesh(prompt, seed, context)
         if model_id == "model_local-video":
             return self._video(prompt, params, seed, context)
+        if model_id == "model_local-scene-video":
+            return self._scene_video(prompt, params, seed, context)
         if model_id == "model_local-music":
             seconds = _float(params, "duration", 20, 5, 120)
             context.progress(0.3)
@@ -258,6 +260,29 @@ class ProceduralBackend:
         data = media.encode_mp4(width, height, fps, frames)
         return [Output("video.mp4", "video/mp4", data, "inference-txt2video", width, height)]
 
+    def _scene_video(self, prompt, params, seed, context):
+        """A preview without a GPU: the clip's depth coloured by the prompt, with haze."""
+        clip = scene_clip(context)
+        try:
+            cw, ch, cfps, count = media.video_probe(clip)
+            width, height, length = scene_plan(
+                {**params, "resolution": "480p"}, cw, ch, count, cfps
+            )
+            width, height = self._fit(width, height)
+            frames = media.decode_video(clip, width, height, SCENE_FPS, length)
+        except ValueError as error:
+            raise JobFailed(str(error), "Install ffmpeg, then try again") from None
+        if not frames:
+            raise JobFailed("The scene clip has no frames")
+        palette = media.palette_for(prompt, seed)
+        tinted = []
+        for index, frame in enumerate(frames):
+            context.check()
+            tinted.append(media.tint_depth(frame, palette))
+            context.progress(0.8 * (index + 1) / len(frames))
+        data = media.encode_mp4(width, height, SCENE_FPS, tinted)
+        return [Output("video.mp4", "video/mp4", data, "inference-video2video", width, height)]
+
 
 def _reindex(outputs, offset, index):
     for output in outputs:
@@ -277,6 +302,8 @@ DEFAULT_WEIGHTS = {
     "wan_text_encoder": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
     "wan_vae": "wan2.2_vae.safetensors",
     "ace_step_checkpoint": "ace_step_v1_3.5b.safetensors",
+    "vace_unet": "auto",
+    "vace_vae": "wan_2.1_vae.safetensors",
 }
 SOURCES = {
     "image_checkpoint": (
@@ -309,6 +336,17 @@ SOURCES = {
         "checkpoints",
         "Hugging Face Comfy-Org/ACE-Step file all_in_one, see docs/LOCAL_SERVER.md",
     ),
+    "vace_unet": (
+        "wan2.1_vace_1.3B_fp16.safetensors",
+        "diffusion_models",
+        "Hugging Face Comfy-Org/Wan_2.1_ComfyUI_repackaged file split_files/diffusion_models, "
+        "see docs/LOCAL_SERVER.md",
+    ),
+    "vace_vae": (
+        None,
+        "vae",
+        "Hugging Face Comfy-Org/Wan_2.1_ComfyUI_repackaged file split_files/vae, see docs/LOCAL_SERVER.md",
+    ),
 }
 # Loader node and input that list each weight file in /object_info.
 LOADERS = {
@@ -318,8 +356,41 @@ LOADERS = {
     "wan_text_encoder": ("CLIPLoader", "clip_name"),
     "wan_vae": ("VAELoader", "vae_name"),
     "ace_step_checkpoint": ("CheckpointLoaderSimple", "ckpt_name"),
+    "vace_unet": ("UNETLoader", "unet_name"),
+    "vace_vae": ("VAELoader", "vae_name"),
 }
 _NOT_IMAGE = ("hunyuan", "ace_step", "wan", "svd", "ltx", "cosmos", "hidream_e1")
+
+
+def pick_vace(installed):
+    """The installed Wan VACE file to use: the 14B model when present, else the 1.3B one."""
+    vace = [n for n in installed if "vace" in n.lower()]
+    big = [n for n in vace if "14b" in n.lower()]
+    return (big or vace or [None])[0]
+
+
+SCENE_FPS = 16  # Wan 2.1 generates 16 frames per second
+SCENE_NEGATIVE = (
+    "cartoon, cgi, render, grey clay, untextured, flat shading, blurry, low quality, "
+    "deformed hands, extra fingers, distorted face, watermark, text, static"
+)
+
+
+def scene_plan(params, clip_width, clip_height, clip_frames, clip_fps):
+    """Generation size and frame count for a control clip: (width, height, length)."""
+    long_side = 1280 if params.get("resolution") == "720p" else 832
+    width, height = media.control_size(clip_width, clip_height, long_side)
+    seconds = _int(params, "duration", 5, 1, 5)
+    available = clip_frames * SCENE_FPS / clip_fps if clip_fps > 0 and clip_frames else 81
+    length = media.wan_length(min(seconds * SCENE_FPS + 1, max(1, int(available))))
+    return width, height, length
+
+
+def scene_clip(context):
+    for data, mime in context.files.get("video", ()):
+        if mime.startswith("video/"):
+            return data
+    raise JobFailed("Add the scene clip from Blender", "Capture the scene in Render Video first")
 
 
 def load_workflow(name, values):
@@ -405,6 +476,12 @@ class ComfyBackend:
                 return usable[0]
             filename, folder, source = SOURCES[key]
             raise MissingWeights(filename, folder, source)
+        if key == "vace_unet" and wanted == "auto":
+            found = pick_vace(installed)
+            if found:
+                return found
+            filename, folder, source = SOURCES[key]
+            raise MissingWeights(filename, folder, source)
         if wanted in installed:
             return wanted
         _, folder, source = SOURCES[key]
@@ -412,6 +489,10 @@ class ComfyBackend:
 
     def upload_image(self, data, mime):
         suffix = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}.get(mime, "png")
+        return self.upload_file(data, mime, suffix)
+
+    def upload_file(self, data, mime, suffix):
+        """Put a file in ComfyUI's input folder (its upload route takes videos too)."""
         name = f"blender-master-{uuid.uuid4().hex}.{suffix}"
         boundary = uuid.uuid4().hex
         body = (
@@ -509,6 +590,8 @@ class ComfyBackend:
             return self._mesh(prompt, params, seed, context)
         if model_id == "model_local-video":
             return self._video(prompt, params, seed, context)
+        if model_id == "model_local-scene-video":
+            return self._scene_video(prompt, params, seed, context)
         if model_id == "model_local-music":
             return self._music(prompt, params, seed, context)
         raise JobFailed("This model is not available on the local server")
@@ -684,6 +767,67 @@ class ComfyBackend:
         data = media.encode_mp4(w, h, fps, frames)
         kind = "inference-img2video" if start_image else "inference-txt2video"
         return [Output("video.mp4", "video/mp4", data, kind, w, h)]
+
+    def _scene_video(self, prompt, params, seed, context):
+        for node in ("WanVaceToVideo", "LoadVideo", "GetVideoComponents", "TrimVideoLatent"):
+            if not self.has_node(node):
+                raise JobFailed(
+                    "This ComfyUI is too old for Scene to Video",
+                    "Update ComfyUI to a recent version, then try again",
+                    {"missing_node": node},
+                )
+        clip = scene_clip(context)
+        try:
+            cw, ch, cfps, count = media.video_probe(clip)
+            width, height, length = scene_plan(params, cw, ch, count, cfps)
+            # Resample to Wan's 16 fps and the generation size, so motion keeps its speed.
+            frames = media.decode_video(clip, width, height, SCENE_FPS, length)
+        except ValueError as error:
+            raise JobFailed(str(error), "Install ffmpeg, then try again") from None
+        if not frames:
+            raise JobFailed("The scene clip has no frames")
+        length = media.wan_length(len(frames))
+        control = media.encode_mp4(width, height, SCENE_FPS, frames[:length])
+        unet = self.weight("vace_unet")
+        values = {
+            "unet": unet,
+            "clip": self.weight("wan_text_encoder"),
+            "vae": self.weight("vace_vae"),
+            "prompt": prompt,
+            "negative": SCENE_NEGATIVE,
+            "video": self.upload_file(control, "video/mp4", "mp4"),
+            "width": width,
+            "height": height,
+            "length": length,
+            "strength": _float(params, "controlStrength", 1.0, 0.0, 2.0),
+            "seed": seed,
+            "steps": 20,
+            "cfg": 6.0,
+            "prefix": "blender-master/scene-video",
+        }
+        workflow = load_workflow("wan21_vace", values)
+        reference = context.first_image("image", "referenceImages")
+        if reference is not None:
+            workflow["13"] = {
+                "class_type": "LoadImage",
+                "inputs": {"image": self.upload_image(*reference)},
+            }
+            workflow["7"]["inputs"]["reference_image"] = ["13", 0]
+        files = self.execute(workflow, context, span=0.9)
+        frames = []
+        size = None
+        for name, data in files:
+            if not name.lower().endswith(".png"):
+                continue
+            w, h, rgb = media.read_png(data)
+            size = size or (w, h)
+            if (w, h) == size:
+                frames.append(rgb)
+        if not frames:
+            raise JobFailed("ComfyUI returned no video frames")
+        w, h = size
+        data = media.encode_mp4(w, h, SCENE_FPS, frames)
+        return [Output("video.mp4", "video/mp4", data, "inference-video2video", w, h)]
 
     def _music(self, prompt, params, seed, context):
         values = {

@@ -47,6 +47,18 @@ VIDEO_FIRST_FRAME = " {image} shows how the finished first frame must look: matc
 VIDEO_STYLE = " {images} are style references only: use their palette, materials and lighting; do not copy their objects, characters, text or composition into the scene."
 
 
+LOCAL_LOOK = (
+    "photorealistic live-action film shot, natural light, real materials, "
+    "shot on a 35mm cinema camera"
+)
+
+
+def local_prompt(look):
+    """The prompt for a local model: the look as written, else a photoreal default."""
+    text = " ".join((look or "").split()).strip()
+    return text or LOCAL_LOOK
+
+
 def clean_look(prompt):
     text = " ".join((prompt or "").split()).strip().rstrip(".")
     return text or DEFAULT_LOOK

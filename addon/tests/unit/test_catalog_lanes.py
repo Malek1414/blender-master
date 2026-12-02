@@ -99,7 +99,9 @@ def test_render_video_default_is_seedance_2_5_whatever_else_the_catalog_lists():
     )
     shuffled = [draft, older, *reversed(RECORDS)]
     got = ids(catalog.models_for_lane("render_video", shuffled))
-    assert got[0] == "model_bytedance-seedance-2-5" == catalog.DEFAULT_MODELS["render_video"][0]
+    # Blender Master lists its free local model first; Seedance 2.5 leads the cloud models.
+    assert got[0] == "model_bytedance-seedance-2-5" == catalog.DEFAULT_MODELS["render_video"][1]
+    assert catalog.DEFAULT_MODELS["render_video"][0] == catalog.LOCAL_SCENE_VIDEO_MODEL
     assert "model_bytedance-seedance-2-0" not in got
     assert got.index("model_bytedance-seedance-2-5-draft-complete") > got.index("model_minimax-h3")
 

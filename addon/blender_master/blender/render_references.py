@@ -152,7 +152,9 @@ def prepare(context, lane_name, role):
     if role == SCENE:
         ref.source = render_lanes.capture_source(lane, lane_name)
         ref.label = "Scene capture: " + (
-            "camera" if lane.capture_source == "CAMERA" else "viewport"
+            ("camera depth" if getattr(lane, "depth_pass", False) else "camera")
+            if lane.capture_source == "CAMERA"
+            else "viewport"
         )
     else:
         ref.source, ref.filepath, ref.label = "FILE", lane.first_frame_path, "First frame"
@@ -208,7 +210,8 @@ def capture_form(context, lane_name):
     from . import capture
 
     source = render_lanes.capture_source(lane, lane_name)
-    if reason := capture.unavailable_reason(context, source):
+    depth = bool(getattr(lane, "depth_pass", False)) and lane.capture_source == "CAMERA"
+    if reason := capture.unavailable_reason(context, source, depth=depth):
         raise ScenarioError(0, reason)
     if slot(lane, SCENE) and slot_state(lane, SCENE) != READY:
         raise ScenarioError(0, "The scene capture has an upload in progress; inspect it first")

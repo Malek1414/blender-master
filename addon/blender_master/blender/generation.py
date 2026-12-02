@@ -1230,6 +1230,11 @@ def perform_captures(context, request, runner=None):
         camera = bpy.data.objects.get(cap["camera"]) if cap.get("camera") else None
         base = "CAMERA" if source.startswith("CAMERA") else "VIEWPORT"
         force_solid = bool(lane_state.force_solid) if lane_state is not None else False
+        depth = (
+            bool(getattr(lane_state, "depth_pass", False)) and base == "CAMERA"
+            if lane_state is not None
+            else False
+        )
         if cap.get("role") == "spark":
             # a still for Prompt Spark to look at, never sent to the generation model; taken at the first frame of the clip
             path = capture.new_capture_path("spark", "png")
@@ -1270,13 +1275,20 @@ def perform_captures(context, request, runner=None):
                 frame_end=end,
                 force_solid=force_solid,
                 runner=runner,
+                depth=depth,
             )
             _add(cap, info["path"])
             request.meta.setdefault("captures", []).append(info["path"])
         else:
             path = capture.new_capture_path("still", "png")
             still = capture.capture_still(
-                context, path, source=base, camera=camera, force_solid=force_solid, runner=runner
+                context,
+                path,
+                source=base,
+                camera=camera,
+                force_solid=force_solid,
+                runner=runner,
+                depth=depth,
             )
             _add(cap, still)
             request.meta.setdefault("captures", []).append(still)

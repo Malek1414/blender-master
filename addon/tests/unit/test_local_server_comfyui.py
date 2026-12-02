@@ -162,14 +162,14 @@ def test_auto_uses_procedural_when_comfyui_is_not_running(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "name", ["txt2img", "img2img", "hunyuan3d", "wan22_t2v", "wan22_i2v", "ace_step"]
+    "name", ["txt2img", "img2img", "hunyuan3d", "wan22_t2v", "wan22_i2v", "wan21_vace", "ace_step"]
 )
 def test_workflow_templates_fill_every_placeholder(name):
     values = {
         k: 1
         for k in (
             "checkpoint prompt negative width height batch seed steps cfg sampler prefix image "
-            "denoise octree unet clip vae length tags lyrics seconds"
+            "denoise octree unet clip vae length tags lyrics seconds video strength"
         ).split()
     }
     workflow = backends.load_workflow(name, values)

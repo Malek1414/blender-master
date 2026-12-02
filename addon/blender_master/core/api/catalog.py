@@ -36,12 +36,14 @@ LOCAL_IMAGE_MODEL = "model_local-image"
 LOCAL_MATERIAL_MODEL = "model_local-pbr-material"
 LOCAL_3D_MODEL = "model_local-3d"
 LOCAL_VIDEO_MODEL = "model_local-video"
+LOCAL_SCENE_VIDEO_MODEL = "model_local-scene-video"  # Blender clip (depth pass) to a realistic shot
 LOCAL_MUSIC_MODEL = "model_local-music"
 LOCAL_MODELS = (
     LOCAL_IMAGE_MODEL,
     LOCAL_MATERIAL_MODEL,
     LOCAL_3D_MODEL,
     LOCAL_VIDEO_MODEL,
+    LOCAL_SCENE_VIDEO_MODEL,
     LOCAL_MUSIC_MODEL,
 )
 # The local material model follows PATINA's input and output contract (maps per texture role).
@@ -118,6 +120,7 @@ DEFAULT_MODELS = {
     ],
     # the video models that accept a reference video (and images) to re-render
     "render_video": [
+        LOCAL_SCENE_VIDEO_MODEL,
         "model_bytedance-seedance-2-5",
         "model_minimax-h3",
         "model_bytedance-seedance-2-0-mini",

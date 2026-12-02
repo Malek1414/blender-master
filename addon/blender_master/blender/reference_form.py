@@ -383,6 +383,7 @@ def start(context, index, *, lane_name="image"):
                 source=ref.source,
                 camera=ref.asset_id or None,
                 force_solid=bool(lane.force_solid),
+                depth=bool(getattr(lane, "depth_pass", False)),
             )
     except UploadNotStarted:
         # The typed result proves no task was admitted. Keep uncertain or

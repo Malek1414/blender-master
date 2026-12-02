@@ -977,3 +977,97 @@ def procedural_frames(prompt, width, height, seed, count, *, first=None):
                 rgb[j + 1] = min(255, int(g * light))
                 rgb[j + 2] = min(255, int(b * light))
         yield bytes(rgb)
+
+
+# ---------------------------------------------------------------- control clips
+
+
+def video_probe(data):
+    """(width, height, fps, frame_count) of an encoded clip, read with a local ffprobe/ffmpeg."""
+    tool = ffmpeg_path()
+    if not tool:
+        raise ValueError("Reading a video clip needs ffmpeg on this computer")
+    probe = shutil.which("ffprobe") or str(Path(tool).with_name("ffprobe"))
+    with tempfile.TemporaryDirectory(prefix="blender-master-probe-") as temporary:
+        source = Path(temporary) / "in.mp4"
+        source.write_bytes(data)
+        try:
+            reply = subprocess.run(
+                [
+                    probe, "-v", "error", "-select_streams", "v:0", "-count_frames",
+                    "-show_entries", "stream=width,height,r_frame_rate,nb_read_frames",
+                    "-of", "json", str(source),
+                ],  # fmt: skip
+                check=True,
+                capture_output=True,
+                timeout=120,
+            )
+            stream = json.loads(reply.stdout)["streams"][0]
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError, IndexError) as error:
+            raise ValueError("The clip is not a readable video") from error
+    num, _, den = str(stream.get("r_frame_rate", "24/1")).partition("/")
+    fps = float(num) / float(den or 1) if float(den or 1) else 24.0
+    return int(stream["width"]), int(stream["height"]), fps, int(stream.get("nb_read_frames") or 0)
+
+
+def control_size(width, height, long_side=832):
+    """The generation size for a clip of this shape: the long side given, both multiples of 16."""
+    if width <= 0 or height <= 0:
+        return long_side, long_side * 9 // 16 // 16 * 16
+    scale = long_side / max(width, height)
+    w = max(16, round(width * scale / 16) * 16)
+    h = max(16, round(height * scale / 16) * 16)
+    return w, h
+
+
+def wan_length(frames, limit=81):
+    """The longest Wan frame count (4n + 1) that fits in `frames`, at most `limit`."""
+    frames = max(1, min(int(frames), limit))
+    return (frames - 1) // 4 * 4 + 1
+
+
+def decode_video(data, width, height, fps, max_frames):
+    """Frames of a clip as RGB bytes, resampled to `fps` and scaled/cropped to width x height."""
+    tool = ffmpeg_path()
+    if not tool:
+        raise ValueError("Reading a video clip needs ffmpeg on this computer")
+    with tempfile.TemporaryDirectory(prefix="blender-master-decode-") as temporary:
+        source = Path(temporary) / "in.mp4"
+        source.write_bytes(data)
+        command = [
+            tool, "-hide_banner", "-loglevel", "error", "-i", str(source),
+            "-vf", (
+                f"fps={fps},scale={width}:{height}:force_original_aspect_ratio=increase,"
+                f"crop={width}:{height}"
+            ),
+            "-frames:v", str(int(max_frames)), "-f", "rawvideo", "-pix_fmt", "rgb24", "-",
+        ]  # fmt: skip
+        try:
+            raw = subprocess.run(command, check=True, capture_output=True, timeout=600).stdout
+        except (OSError, subprocess.SubprocessError) as error:
+            raise ValueError("The clip is not a readable video") from error
+    size = width * height * 3
+    return [raw[i : i + size] for i in range(0, len(raw) - size + 1, size)]
+
+
+def tint_depth(rgb, palette, *, fog=(0.82, 0.86, 0.9)):
+    """Colour a depth frame (white near, black far) with a palette and a far-away haze."""
+    out = bytearray(len(rgb))
+    fog = tuple(int(255 * c) for c in fog)
+    table = []
+    for value in range(256):
+        near = value / 255
+        r, g, b = _ramp(palette, 0.25 + 0.7 * near)
+        haze = (1 - near) ** 2 * 0.85
+        table.append(
+            bytes(
+                (
+                    int(r * (1 - haze) + fog[0] * haze),
+                    int(g * (1 - haze) + fog[1] * haze),
+                    int(b * (1 - haze) + fog[2] * haze),
+                )
+            )
+        )
+    for i in range(0, len(rgb) - 2, 3):
+        out[i : i + 3] = table[rgb[i]]
+    return bytes(out)

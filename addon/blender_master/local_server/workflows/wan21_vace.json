@@ -1,0 +1,16 @@
+{
+  "_comment": "Wan 2.1 VACE: the uploaded {{video}} (a Blender depth or scene clip) controls layout, camera and motion. The server adds a LoadImage reference_image when one is given. Frames are saved as PNG and encoded to MP4 by the local server.",
+  "1": {"class_type": "UNETLoader", "inputs": {"unet_name": "{{unet}}", "weight_dtype": "default"}},
+  "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": "{{clip}}", "type": "wan"}},
+  "3": {"class_type": "VAELoader", "inputs": {"vae_name": "{{vae}}"}},
+  "4": {"class_type": "ModelSamplingSD3", "inputs": {"model": ["1", 0], "shift": 8.0}},
+  "5": {"class_type": "CLIPTextEncode", "inputs": {"text": "{{prompt}}", "clip": ["2", 0]}},
+  "6": {"class_type": "CLIPTextEncode", "inputs": {"text": "{{negative}}", "clip": ["2", 0]}},
+  "11": {"class_type": "LoadVideo", "inputs": {"file": "{{video}}"}},
+  "12": {"class_type": "GetVideoComponents", "inputs": {"video": ["11", 0]}},
+  "7": {"class_type": "WanVaceToVideo", "inputs": {"positive": ["5", 0], "negative": ["6", 0], "vae": ["3", 0], "width": "{{width}}", "height": "{{height}}", "length": "{{length}}", "batch_size": 1, "strength": "{{strength}}", "control_video": ["12", 0]}},
+  "8": {"class_type": "KSampler", "inputs": {"model": ["4", 0], "positive": ["7", 0], "negative": ["7", 1], "latent_image": ["7", 2], "seed": "{{seed}}", "steps": "{{steps}}", "cfg": "{{cfg}}", "sampler_name": "uni_pc", "scheduler": "simple", "denoise": 1.0}},
+  "14": {"class_type": "TrimVideoLatent", "inputs": {"samples": ["8", 0], "trim_amount": ["7", 3]}},
+  "9": {"class_type": "VAEDecode", "inputs": {"samples": ["14", 0], "vae": ["3", 0]}},
+  "10": {"class_type": "SaveImage", "inputs": {"images": ["9", 0], "filename_prefix": "{{prefix}}"}}
+}

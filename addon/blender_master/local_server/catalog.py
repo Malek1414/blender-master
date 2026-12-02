@@ -299,6 +299,55 @@ VIDEO = _record(
     {"selects": {"aspectRatio": {"16:9": "16:9", "9:16": "9:16", "1:1": "1:1"}}},
 )
 
+SCENE_VIDEO = _record(
+    "model_local-scene-video",
+    "Local Scene to Video",
+    "Turns a Blender clip into a realistic shot that keeps its layout, camera and motion. "
+    "Capture the scene with Depth pass on for the best result. Uses Wan 2.1 VACE in "
+    "ComfyUI when it is installed, otherwise a built-in preview that tints the clip. Free.",
+    ("video2video",),
+    ("Video", "Render", "Local", "Free"),
+    [
+        _prompt("Describe the finished shot: people, place, light, lens and mood."),
+        {
+            "description": "The scene clip from Blender. A depth pass works best.",
+            "kind": "video",
+            "label": "Scene Clip",
+            "name": "video",
+            "costImpact": False,
+            "parent": True,
+            "required": {"always": True},
+            "type": "file",
+        },
+        {
+            "description": "Optional picture of the look or the character to keep.",
+            "kind": "image",
+            "label": "Reference Image",
+            "name": "image",
+            "costImpact": False,
+            "type": "file",
+        },
+        _number(
+            "controlStrength",
+            "Follow the Clip",
+            "How closely the shot follows the clip's shapes and motion.",
+            1.0,
+            0.0,
+            2.0,
+            0.05,
+        ),
+        _number("duration", "Duration", "Length in seconds, at 16 frames per second.", 5, 1, 5, 1),
+        _choice(
+            "resolution",
+            "Resolution",
+            "480p is quicker; 720p needs the 14B model and a large GPU.",
+            ("480p", "720p"),
+            "480p",
+        ),
+        _seed(),
+    ],
+)
+
 MUSIC = _record(
     "model_local-music",
     "Local Music",
@@ -321,7 +370,7 @@ MUSIC = _record(
     ],
 )
 
-MODELS = {record["id"]: record for record in (IMAGE, MATERIAL, MESH, VIDEO, MUSIC)}
+MODELS = {record["id"]: record for record in (IMAGE, MATERIAL, MESH, VIDEO, SCENE_VIDEO, MUSIC)}
 
 
 def models():

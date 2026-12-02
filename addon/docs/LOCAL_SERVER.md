@@ -49,6 +49,7 @@ Every finished job records the backend it used in `metadata.local.backend`.
 | `model_local-pbr-material` | Material | The image checkpoint makes a texture, the server makes it tile and derives the maps | Tiling noise texture and maps |
 | `model_local-3d` | 3D | Hunyuan3D-2 image to mesh; text first makes a reference picture | Displaced, vertex-coloured sphere |
 | `model_local-video` | Video | Wan 2.2 TI2V 5B, text or first frame to video | Drifting noise animation |
+| `model_local-scene-video` | Render Video, Video | Wan 2.1 VACE: a Blender clip (best: a depth pass) controls layout, camera and motion; an optional reference image sets the look or character | The clip's depth coloured by the prompt, with haze (needs `ffmpeg`) |
 | `model_local-music` | Audio | ACE-Step v1 3.5B text to music | Chord progression with bass and arpeggio |
 
 Material jobs return the same asset types as Scenario's PATINA material models:
@@ -87,6 +88,9 @@ All files below are free downloads. Put each one in the ComfyUI folder shown.
 | Video | `split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors` | `models/diffusion_models` | [Comfy-Org/Wan-2.2](https://huggingface.co/Comfy-Org/Wan-2.2) | Apache 2.0 |
 | Video | `split_files/vae/wan2.2_vae.safetensors` | `models/vae` | [Comfy-Org/Wan-2.2](https://huggingface.co/Comfy-Org/Wan-2.2) | Apache 2.0 |
 | Video | `split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors` | `models/text_encoders` | [Comfy-Org/Wan-2.1](https://huggingface.co/Comfy-Org/Wan-2.1) | Apache 2.0 |
+| Scene to Video | `split_files/diffusion_models/wan2.1_vace_1.3B_fp16.safetensors` (4.3 GB), or `wan2.1_vace_14B_fp16.safetensors` (34.7 GB) for a large NVIDIA GPU | `models/diffusion_models` | [Comfy-Org/Wan_2.1_ComfyUI_repackaged](https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged) | Apache 2.0 |
+| Scene to Video | `split_files/vae/wan_2.1_vae.safetensors` (254 MB) | `models/vae` | [Comfy-Org/Wan_2.1_ComfyUI_repackaged](https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged) | Apache 2.0 |
+| Scene to Video | `split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors` (6.7 GB, shared with Video) | `models/text_encoders` | [Comfy-Org/Wan_2.1_ComfyUI_repackaged](https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged) | Apache 2.0 |
 | Music | `all_in_one/ace_step_v1_3.5b.safetensors` | `models/checkpoints` | [Comfy-Org/ACE-Step](https://huggingface.co/Comfy-Org/ACE-Step) | Apache 2.0 |
 
 With `image_checkpoint` left at `auto`, the image and material lanes use the first
@@ -107,8 +111,17 @@ To use other file names, write `<data-dir>/config.json`:
              "wan_unet": "wan2.2_ti2v_5B_fp16.safetensors",
              "wan_text_encoder": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
              "wan_vae": "wan2.2_vae.safetensors",
-             "ace_step_checkpoint": "ace_step_v1_3.5b.safetensors"}}
+             "ace_step_checkpoint": "ace_step_v1_3.5b.safetensors",
+             "vace_unet": "auto",
+             "vace_vae": "wan_2.1_vae.safetensors"}}
 ```
+
+With `vace_unet` left at `auto`, Scene to Video uses the 14B VACE file when it is
+installed, otherwise the 1.3B one. Scene to Video resamples the clip to 16 frames per
+second (Wan's rate, so motion keeps its speed), at most 81 frames (5 seconds), at 832 px
+on the long side (1280 px with Resolution 720p, which needs the 14B file). It needs
+`ffmpeg` on the `PATH` and a ComfyUI recent enough to have the `WanVaceToVideo`,
+`LoadVideo` and `GetVideoComponents` nodes. See [PREVIS_TO_FILM.md](PREVIS_TO_FILM.md).
 
 The workflows use ComfyUI core nodes only. They are API-format JSON files in
 `blender_master/local_server/workflows/` and can be edited. Video frames come back
