@@ -78,6 +78,10 @@ server can also run on a GPU box you own (forward the port over SSH or a VPN).
   Roblox) are tool-agnostic. The `scenario-*` skills call the hosted Scenario MCP.
 - `skills/blender-plugin-dev/` (GPL-3.0, from the upstream plugin's `.agents/skills`): development
   workflow skills.
+- `skills/seedance-2-5-video/`: a Seedance 2.5 video skill by Emmanuel de Maistre, copied from
+  [edemaistre/scenario-seedance-2-5-video](https://github.com/edemaistre/scenario-seedance-2-5-video).
+  That repository declares no license, so its author keeps all rights to it. It is included
+  here with credit; it will be removed on the author's request.
 
 ## Credits
 
