@@ -26,6 +26,7 @@ def _modules():
         generation,
         job_recovery,
         library_view,
+        local_service,
         model_picker,
         operators,
         panels,
@@ -55,6 +56,7 @@ def _modules():
         file_state,
         desktop,
         sign_in,
+        local_service,
         apply_video,
         result_media,
         result_previews,
@@ -133,7 +135,7 @@ def register():
         )
     except (AttributeError, ValueError, RuntimeError) as err:
         log.warning("CLI command %r not registered: %s", mcp_service.CLI_COMMAND, err)
-    log.info("Scenario for Blender registered")
+    log.info("Blender Master registered")
 
 
 def unregister():

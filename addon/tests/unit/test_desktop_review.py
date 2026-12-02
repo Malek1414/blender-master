@@ -123,7 +123,9 @@ def test_review_rejects_invalid_evidence_and_reaps_child(review, tmp_path, monke
     application_lock = Mock()
     monkeypatch.setattr(review, "lock_application", lambda *args: application_lock)
     monkeypatch.setattr(review, "copy_application", lambda *args: (Path("Blender"), "unique"))
-    monkeypatch.setattr(review, "validate", lambda *args: {"id": "blender_master", "version": "0.9.9"})
+    monkeypatch.setattr(
+        review, "validate", lambda *args: {"id": "blender_master", "version": "0.9.9"}
+    )
     verifies = Mock()
     monkeypatch.setattr(review, "verify_installed", verifies)
     if failure == "install":

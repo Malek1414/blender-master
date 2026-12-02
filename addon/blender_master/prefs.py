@@ -11,6 +11,7 @@ from .blender import updates
 from .core.ui.costs import CONFIRM_ABOVE_DEFAULT
 
 PORTAL_KEYS_URL = "https://app.scenario.com/team"
+ISSUES_URL = "https://github.com/Malek1414/blender-master/issues"
 
 
 def credentials_changed(self, context):
@@ -57,24 +58,70 @@ class ScenarioPreferences(bpy.types.AddonPreferences):
         # Explicit values: Blender saves the selection as its integer, so the two
         # existing choices keep 0 and 1 for every saved userpref.blend.
         items=[
-            ("BROWSER", "Sign in with Scenario", "Sign in through your web browser", "NONE", 2),
+            (
+                "LOCAL",
+                "Local (free, this computer)",
+                "Generate with the built-in local server: ComfyUI when it runs, else procedural",
+                "NONE",
+                3,
+            ),
+            (
+                "BROWSER",
+                "Scenario cloud: sign in",
+                "Use a Scenario cloud account through your web browser (paid)",
+                "NONE",
+                2,
+            ),
             (
                 "PREFERENCES",
-                "Saved in Blender",
-                "Use the API key and secret entered below",
+                "Scenario cloud: API key",
+                "Use the Scenario cloud API key and secret entered below (paid)",
                 "NONE",
                 0,
             ),
             (
                 "ENVIRONMENT",
-                "Environment",
+                "Scenario cloud: environment",
                 "Use SCENARIO_API_KEY and SCENARIO_API_SECRET from Blender's launch environment",
                 "NONE",
                 1,
             ),
         ],
-        default="PREFERENCES",
+        default="LOCAL",
         update=credentials_changed,
+    )
+    local_port: IntProperty(
+        name="Local server port",
+        default=8790,
+        min=1024,
+        max=65535,
+        description="Loopback port of the built-in local server",
+        update=credentials_changed,
+    )
+    local_autostart: BoolProperty(
+        name="Start the local server with Blender",
+        default=True,
+        description="Start the built-in server inside Blender when nothing answers on the port",
+    )
+    local_engine: EnumProperty(
+        name="Engine",
+        items=[
+            ("auto", "Auto", "ComfyUI when it answers, else the procedural engine"),
+            ("comfyui", "ComfyUI", "Always use ComfyUI; a job fails when it is not running"),
+            ("procedural", "Procedural", "Built-in placeholder generators, no GPU or downloads"),
+        ],
+        default="auto",
+        update=lambda self, context: __import__(
+            __package__ + ".blender.local_service", fromlist=["restart"]
+        ).restart(),
+    )
+    comfyui_url: StringProperty(
+        name="ComfyUI URL",
+        default="http://127.0.0.1:8188",
+        description="Where ComfyUI listens. Any machine you run it on, free and open source",
+        update=lambda self, context: __import__(
+            __package__ + ".blender.local_service", fromlist=["restart"]
+        ).restart(),
     )
     api_key: StringProperty(
         update=credentials_changed,
@@ -102,7 +149,7 @@ class ScenarioPreferences(bpy.types.AddonPreferences):
     output_dir: StringProperty(
         name="Output Folder",
         subtype="DIR_PATH",
-        default="~/Downloads/Scenario",
+        default="~/Downloads/Blender Master",
         description="Generated files are saved here, one subfolder per kind",
     )
     confirm_above_cu: IntProperty(
@@ -114,7 +161,7 @@ class ScenarioPreferences(bpy.types.AddonPreferences):
     composer_enabled: BoolProperty(
         name="Floating composer in the viewport",
         default=True,
-        description="Show the Scenario prompt bar at the bottom of the 3D viewport",
+        description="Show the Blender Master prompt bar at the bottom of the 3D viewport",
         update=lambda self, context: __import__(
             __package__ + ".blender.composer", fromlist=["set_enabled"]
         ).set_enabled(self.composer_enabled),
@@ -174,13 +221,15 @@ class ScenarioPreferences(bpy.types.AddonPreferences):
     )
 
     def draw(self, context):
-        from .blender import feedback, runtime
+        from .blender import runtime
 
         layout = self.layout
         box = layout.box()
         box.label(text="Account", icon="USER")
         box.prop(self, "credential_source")
-        if self.credential_source == "BROWSER":
+        if self.credential_source == "LOCAL":
+            self._draw_local(box)
+        elif self.credential_source == "BROWSER":
             self._draw_browser(box)
         elif self.credential_source == "PREFERENCES":
             box.prop(self, "api_key")
@@ -190,7 +239,7 @@ class ScenarioPreferences(bpy.types.AddonPreferences):
         else:
             box.label(text="SCENARIO_API_KEY + SCENARIO_API_SECRET", icon="CONSOLE")
             box.label(text="From the environment used to launch Blender")
-        if self.credential_source != "BROWSER":
+        if self.credential_source not in {"BROWSER", "LOCAL"}:
             box.prop(self, "project_id")
             box.label(text="Blank uses the API key's default scope", icon="INFO")
             if not runtime.credentials().valid:
@@ -227,19 +276,29 @@ class ScenarioPreferences(bpy.types.AddonPreferences):
         box.prop(self, "mcp_port")
         box.prop(self, "mcp_allow_python")
         box = layout.box()
-        box.label(text="Usage data and feedback", icon="FUND")
-        box.prop(self, "share_usage")
-        box.label(
-            text="Which commands and agent tools you use, never prompts or files", icon="INFO"
-        )
-        box.operator("scenario.send_feedback", text="Send feedback...", icon="HEART")
-        sent = feedback.status()
-        if sent is not None:
-            box.label(text=sent[0], icon=sent[1])
-        if not runtime.online():
-            box.label(text="Nothing is sent while Allow Online Access is off", icon="ERROR")
+        box.label(text="Privacy", icon="LOCKED")
+        box.label(text="Blender Master sends no usage data or feedback anywhere", icon="INFO")
+        box.operator(
+            "scenario.open_url", text="Report an issue on GitHub", icon="URL"
+        ).url = ISSUES_URL
         layout.prop(self, "log_level")
         updates.draw(layout, context)
+
+    def _draw_local(self, box):
+        """The local server's settings and live state; reads only."""
+        from .blender import local_service
+
+        box.label(text="Free: runs on this computer, no account and no credits", icon="CHECKMARK")
+        box.prop(self, "local_engine")
+        box.prop(self, "comfyui_url")
+        row = box.row(align=True)
+        row.prop(self, "local_port")
+        row.prop(self, "local_autostart")
+        for index, line in enumerate(textwrap.wrap(local_service.status_text(), 70)):
+            box.label(text=line, icon="INFO" if index == 0 else "NONE")
+        row = box.row(align=True)
+        row.operator("scenario.local_server_start", text="Start local server", icon="PLAY")
+        row.operator("scenario.test_connection", text="Test connection", icon="CHECKMARK")
 
     def _draw_browser(self, box):
         """The browser account's state and actions; reads only, the timer applies changes."""

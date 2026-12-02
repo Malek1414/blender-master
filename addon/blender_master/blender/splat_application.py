@@ -161,16 +161,16 @@ def _points(name, material, radius_cap):
     return tree
 
 
-def build_points(splat, name="Scenario Splats"):
+def build_points(splat, name="Blender Master Splats"):
     """Create an unlinked point-cloud object and its own mesh, node group and material.
 
     The caller links the object and owns removing every new datablock on failure.
     """
     mesh = _mesh(splat, name)
     obj = bpy.data.objects.new(name, mesh)
-    material = _material("Scenario Splat")
-    tree = _points("Scenario Splat Points", material, max_radius(splat))
-    modifier = obj.modifiers.new("Scenario Splat Points", "NODES")
+    material = _material("Blender Master Splat")
+    tree = _points("Blender Master Splat Points", material, max_radius(splat))
+    modifier = obj.modifiers.new("Blender Master Splat Points", "NODES")
     modifier.node_group = tree
     obj["scenario_splat_points"] = splat.count
     obj["scenario_splat_kept"] = splat.kept

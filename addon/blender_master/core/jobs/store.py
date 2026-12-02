@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
 
+from ..api.endpoints import secure_or_loopback
 from .result_metadata import ORIGINAL_MEDIA_TYPES, PROJECTIONS, REWRITTEN_MESH_TYPES, TEXTURE_ROLES
 from .transfers import DownloadedResult, TransferError, _root, validate_result_name
 
@@ -111,7 +112,7 @@ class JobScope:
             raise ValueError("Use a valid API base URL")
         url = urlsplit(self.service)
         if (
-            url.scheme != "https"
+            not secure_or_loopback(self.service)
             or not url.hostname
             or url.username
             or url.password

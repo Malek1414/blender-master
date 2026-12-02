@@ -31,13 +31,33 @@ LANE_CAPS = {
         "3d23d"
     },  # a mesh from the scene to a retextured / remeshed / rigged / animated mesh
 }
-PATINA_MODELS = ("model_patina-material", "model_patina", "model_patina-material-extract")
+# Models served by Blender Master's local server (blender_master.local_server).
+LOCAL_IMAGE_MODEL = "model_local-image"
+LOCAL_MATERIAL_MODEL = "model_local-pbr-material"
+LOCAL_3D_MODEL = "model_local-3d"
+LOCAL_VIDEO_MODEL = "model_local-video"
+LOCAL_MUSIC_MODEL = "model_local-music"
+LOCAL_MODELS = (
+    LOCAL_IMAGE_MODEL,
+    LOCAL_MATERIAL_MODEL,
+    LOCAL_3D_MODEL,
+    LOCAL_VIDEO_MODEL,
+    LOCAL_MUSIC_MODEL,
+)
+# The local material model follows PATINA's input and output contract (maps per texture role).
+PATINA_MODELS = (
+    "model_patina-material",
+    "model_patina",
+    "model_patina-material-extract",
+    LOCAL_MATERIAL_MODEL,
+)
 # Scenario tags its texture models; the base ones that generate images also join the Materials lane,
 # so a new texture model appears there without a plugin release.
 TEXTURE_TAG = "sc:texture"
 TEXTURE_CAPS = {"txt2img", "img2img"}
 DEFAULT_MODELS = {
     "image": [
+        LOCAL_IMAGE_MODEL,
         "model_openai-gpt-image-2-5-sunburst",
         "model_google-gemini-nano-banana-2-1",
         "model_google-gemini-3-1-flash",
@@ -46,11 +66,13 @@ DEFAULT_MODELS = {
         "model_z-image",
     ],
     "video": [
+        LOCAL_VIDEO_MODEL,
         "model_bytedance-seedance-2-5",
         "model_veo3-1",
         "model_kling-v3-omni-video",
     ],
     "3d": [
+        LOCAL_3D_MODEL,
         "model_tripo-p2-text-to-3d",
         "model_meshy-7-1-txt23d",
         "model_rodin-hyper3d-v2-5-text-to-3d",
@@ -64,8 +86,9 @@ DEFAULT_MODELS = {
         "model_hunyuan-3d-pro-3-1-multiview",
     ],
     # PATINA's PBR sets first, then Scenario Texture; other texture models follow by name.
-    "material": [*PATINA_MODELS, "model_scenario-texture"],
+    "material": [LOCAL_MATERIAL_MODEL, *PATINA_MODELS[:3], "model_scenario-texture"],
     "audio": [
+        LOCAL_MUSIC_MODEL,
         "model_elevenlabs-music-v2-5",
         "model_lyria-3-5",
         "model_lyria-3-pro",

@@ -76,8 +76,18 @@ class Credentials:
         return bool(self.account)
 
 
-def resolve_credentials(pref_key, pref_secret, environ=None, *, source="PREFERENCES", account=None):
+def resolve_credentials(
+    pref_key, pref_secret, environ=None, *, source="PREFERENCES", account=None, local_port=None
+):
     """Use one explicitly selected source; never mix sources or silently fall back."""
+    if source == "LOCAL":
+        from .api import endpoints
+
+        # The port is part of the key so that moving the local server selects a new context.
+        return Credentials(
+            f"{endpoints.LOCAL_KEY}-{int(local_port or endpoints.LOCAL_PORT)}",
+            endpoints.LOCAL_SECRET,
+        )
     if source == "BROWSER":
         return Credentials("", "", (account or "").strip())
     if source == "PREFERENCES":

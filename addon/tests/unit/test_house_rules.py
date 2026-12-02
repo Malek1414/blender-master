@@ -356,7 +356,9 @@ def test_bpy_boundary_covers_core_and_non_blender_mcp_modules(tmp_path):
     nested = write(tmp_path, "blender_master/core/x.py", "def f():\n    import bpy\n")
     dotted = write(tmp_path, "blender_master/core/jobs/y.py", "from mathutils.geometry import x\n")
     dynamic = write(
-        tmp_path, "blender_master/mcp/server.py", "import importlib\nimportlib.import_module('gpu')\n"
+        tmp_path,
+        "blender_master/mcp/server.py",
+        "import importlib\nimportlib.import_module('gpu')\n",
     )
     allowed_mcp = write(tmp_path, "blender_master/mcp/tools_blender.py", "import bpy\n")
     glue = write(tmp_path, "blender_master/blender/z.py", "import bpy\n")

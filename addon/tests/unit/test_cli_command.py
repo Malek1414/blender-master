@@ -30,5 +30,3 @@ def test_client_setups_carry_no_credential():
     for text in (snippets, docs):
         assert not re.search(r"(?i)authorization|bearer|--token|token_env", text)
     assert f"codex mcp add scenario-blender --url {URL}" in docs
-
-

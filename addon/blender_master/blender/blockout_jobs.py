@@ -345,7 +345,7 @@ class BlockoutJobs:
             props.image_scope = _scope_key(self.session.scope)
             self.uploads.pop(key)
             # Delivered by maintenance, after the upload operator has returned.
-            file_state.mark_modified("Scenario Blockout reference image")
+            file_state.mark_modified("Blender Master Blockout reference image")
 
     def approve(self, identifier, scene, *, approved_cost):
         item = self.actions.get(identifier)
@@ -387,7 +387,7 @@ class BlockoutJobs:
             raise PlanUnusable(0, unusable_reason(result.text)) from None
         props.plan_json = json.dumps(elements)
         # Delivered by maintenance, after the approval operator has returned.
-        file_state.mark_modified("Scenario Blockout plan")
+        file_state.mark_modified("Blender Master Blockout plan")
         # Geometry is a separate explicit local action, never a late worker callback.
 
     def poll(self):

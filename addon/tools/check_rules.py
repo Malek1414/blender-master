@@ -207,7 +207,10 @@ MCP_BLENDER_MODULES = {"sandbox.py", "tools_blender.py", "tools_scenario.py"}
 WHEEL_LOCK = "blender_master/sdk-wheel-lock.json"
 # Only the shared adapter and its extension layer talk to the SDK and its client.
 SDK_MODULES = {"scenario_sdk", "httpx"}
-SDK_ADAPTER = {"blender_master/core/api/sdk_adapter.py", "blender_master/core/api/sdk_extensions.py"}
+SDK_ADAPTER = {
+    "blender_master/core/api/sdk_adapter.py",
+    "blender_master/core/api/sdk_extensions.py",
+}
 DENYLIST = "tools/public_content_denylist.txt"
 MANIFEST = "blender_master/blender_manifest.toml"
 # release-please owns these version copies; maintenance records and dependency

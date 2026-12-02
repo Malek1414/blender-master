@@ -12,7 +12,11 @@ import pytest
 
 from blender_master.core.audio_waveform import EnvelopeBuilder, WaveformCanceled, WaveformError
 from blender_master.core.jobs import audio_decode
-from blender_master.core.jobs.local_render import LocalRenderError, LocalRenderTimeout, RenderCancelled
+from blender_master.core.jobs.local_render import (
+    LocalRenderError,
+    LocalRenderTimeout,
+    RenderCancelled,
+)
 from tests.unit.test_audio_waveform import blocks, tone
 
 RATE = 8000

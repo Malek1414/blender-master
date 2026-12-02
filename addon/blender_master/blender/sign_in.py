@@ -448,7 +448,7 @@ class SCENARIO_OT_choose_project(bpy.types.Operator):
         layout.prop(self, "project")
         if self.project == NO_PROJECT:
             layout.label(text="Pick another team, or create a project on app.scenario.com")
-        layout.label(text="Switch at any time from the Scenario sidebar", icon="INFO")
+        layout.label(text="Switch at any time from the Blender Master sidebar", icon="INFO")
 
     def execute(self, context):
         if self.project == NO_PROJECT:

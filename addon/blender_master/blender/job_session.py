@@ -2107,7 +2107,7 @@ class JobSession:
             )
         except (WorldApplicationError, PanoramaError):
             if not unchanged():
-                _changed("Scenario World")
+                _changed("Blender Master World")
                 raise WorldResultUncertain() from None
             try:
                 self._coordinator.fail_application(claim)
@@ -2116,9 +2116,9 @@ class JobSession:
             raise
         except Exception:
             if not unchanged():
-                _changed("Scenario World")
+                _changed("Blender Master World")
             raise WorldResultUncertain() from None
-        _changed("Scenario World")
+        _changed("Blender Master World")
         try:
             record = self._coordinator.complete_application(claim)
         except Exception:

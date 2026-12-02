@@ -4,7 +4,12 @@ import json
 
 from conftest import FIXTURES
 
-from blender_master.core.api.catalog import ModelRecord, is_texture_model, model_kind, models_for_lane
+from blender_master.core.api.catalog import (
+    ModelRecord,
+    is_texture_model,
+    model_kind,
+    models_for_lane,
+)
 
 
 def load(name):

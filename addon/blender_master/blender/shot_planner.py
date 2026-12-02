@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Shot planner: numbered shot markers in the viewport, one-click camera moves, a keyframed shot camera.
 
-Markers are small camera objects named "Shot 1", "Shot 2"... in the "Scenario Shots" collection: the frustum shows
+Markers are small camera objects named "Shot 1", "Shot 2"... in the "Blender Master Shots" collection: the frustum shows
 where the shot looks and its lens IS the zoom level, so a marker selected in the viewport reads like a storyboard
 frame. A move from the library places markers (editable like any object); Build camera path always keyframes the
-"Scenario Shot Camera" through the markers, closing the loop for orbits and ellipses. bpy only on the main thread;
+"Blender Master Shot Camera" through the markers, closing the loop for orbits and ellipses. bpy only on the main thread;
 the maths live in core.scene.shot_plan."""
 
 import bpy
@@ -22,10 +22,10 @@ from mathutils import Euler, Vector
 from ..core.scene import shot_plan
 from . import selection
 
-SHOTS_COLLECTION = "Scenario Shots"
-CAMERA_NAME = "Scenario Shot Camera"
+SHOTS_COLLECTION = "Blender Master Shots"
+CAMERA_NAME = "Blender Master Shot Camera"
 TARGET_NAME = "Shot Target"
-AIM_CONSTRAINT = "Scenario Aim"
+AIM_CONSTRAINT = "Blender Master Aim"
 MARKER_PREFIX = "Shot "
 PROP_INDEX, PROP_FOCAL, PROP_HOLD = "scenario_shot_index", "scenario_focal", "scenario_hold"
 FALLBACK_BOX = ((-1.0, -1.0, 0.0), (1.0, 1.0, 2.0))

@@ -90,6 +90,8 @@ def blender_version():
 
 
 def sharing_enabled():
+    if not relay.ENABLED:
+        return False
     prefs = runtime.prefs()
     return bool(prefs is not None and getattr(prefs, "share_usage", False))
 

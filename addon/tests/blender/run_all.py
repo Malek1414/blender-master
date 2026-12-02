@@ -267,7 +267,9 @@ def main():
     if package in bpy.context.preferences.addons or hasattr(bpy.types.Scene, "blender_master"):
         raise RuntimeError("Extension disable left registration state behind")
     addon_utils.enable(package, default_set=True)
-    if package not in bpy.context.preferences.addons or not hasattr(bpy.types.Scene, "blender_master"):
+    if package not in bpy.context.preferences.addons or not hasattr(
+        bpy.types.Scene, "blender_master"
+    ):
         raise RuntimeError("Extension re-enable failed")
     addon_utils.disable(package, default_set=True)
     success = result.wasSuccessful() and not violations and result.testsRun > 0

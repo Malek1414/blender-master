@@ -8096,7 +8096,7 @@ class ModelGenerationTests(unittest.TestCase):
             self.assertEqual(status["status"], "applied", status)
             rig_name, original_name = status["mesh_edit"]["rig"], status["mesh_edit"]["original"]
             self.assertEqual(len(source.modifiers), 1)
-            self.assertEqual(skin(source)[:2], ("Scenario Rig", rig_name))
+            self.assertEqual(skin(source)[:2], ("Blender Master Rig", rig_name))
             self.assertNotIn("Old bone", source.vertex_groups)
             self.assertEqual(skin(bpy.data.objects[original_name]), old_skin)
             self.assertEqual(source.parent, old_rig)
@@ -8107,7 +8107,7 @@ class ModelGenerationTests(unittest.TestCase):
             self.assertNotIn(original_name, bpy.data.objects)
             self.assertEqual(bpy.ops.ed.redo(), {"FINISHED"})
             source = bpy.data.objects[source_name]
-            self.assertEqual(skin(source)[:2], ("Scenario Rig", rig_name))
+            self.assertEqual(skin(source)[:2], ("Blender Master Rig", rig_name))
             self.assertEqual(skin(bpy.data.objects[original_name]), old_skin)
             self.assertEqual(self.store.get(request_id).state, self.storemod.JobState.APPLIED)
             self.assertEqual((len(self.calls), len(self.paid), len(self.downloads)), calls)

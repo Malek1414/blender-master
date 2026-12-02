@@ -1125,8 +1125,8 @@ def draw_blockout_tab(layout, context):
 class SCENARIO_PT_main(bpy.types.Panel):
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
-    bl_category = "Scenario"
-    bl_label = "Scenario"
+    bl_category = "Blender Master"
+    bl_label = "Blender Master"
     bl_order = 0
 
     def draw(self, context):
@@ -1250,7 +1250,7 @@ def draw_active_job(layout, rec):
 class SCENARIO_PT_jobs(bpy.types.Panel):
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
-    bl_category = "Scenario"
+    bl_category = "Blender Master"
     bl_label = ""
     bl_order = 1
 
@@ -1289,7 +1289,7 @@ class SCENARIO_PT_jobs(bpy.types.Panel):
 class SCENARIO_PT_generations(bpy.types.Panel):
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
-    bl_category = "Scenario"
+    bl_category = "Blender Master"
     bl_label = "Generations"
     bl_order = 2
 
@@ -1345,7 +1345,7 @@ def draw_generations(layout, context, surface):
 class SCENARIO_PT_agents(bpy.types.Panel):
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
-    bl_category = "Scenario"
+    bl_category = "Blender Master"
     bl_label = "Agents (MCP)"
     bl_order = 3
     bl_options = {"DEFAULT_CLOSED"}

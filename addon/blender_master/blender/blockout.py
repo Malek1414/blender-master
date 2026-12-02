@@ -53,7 +53,7 @@ def _build_box():
         (-0.5, 0.5, 0.5),
     ]
     faces = [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
-    return _hand_mesh("Scenario Blockout box", verts, faces)
+    return _hand_mesh("Blender Master Blockout box", verts, faces)
 
 
 def _build_wedge():
@@ -67,7 +67,7 @@ def _build_wedge():
         (0.5, 0.5, 0.5),
     ]
     faces = [(0, 1, 2, 3), (1, 4, 5, 2), (0, 4, 1), (3, 2, 5), (0, 3, 5, 4)]
-    return _hand_mesh("Scenario Blockout wedge", verts, faces)
+    return _hand_mesh("Blender Master Blockout wedge", verts, faces)
 
 
 def _mesh_for(primitive):
@@ -81,21 +81,21 @@ def _mesh_for(primitive):
         mesh = _build_wedge()
     elif primitive == "cylinder":
         mesh = _bmesh_mesh(
-            "Scenario Blockout cylinder",
+            "Blender Master Blockout cylinder",
             lambda bm: bmesh.ops.create_cone(
                 bm, cap_ends=True, cap_tris=False, segments=24, radius1=0.5, radius2=0.5, depth=1.0
             ),
         )
     elif primitive == "cone":
         mesh = _bmesh_mesh(
-            "Scenario Blockout cone",
+            "Blender Master Blockout cone",
             lambda bm: bmesh.ops.create_cone(
                 bm, cap_ends=True, cap_tris=False, segments=24, radius1=0.5, radius2=0.0, depth=1.0
             ),
         )
     elif primitive == "sphere":
         mesh = _bmesh_mesh(
-            "Scenario Blockout sphere",
+            "Blender Master Blockout sphere",
             lambda bm: bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=0.5),
         )
     else:  # box and plane share the cube (a plane is just a thin box)

@@ -37,7 +37,9 @@ HANDBOOK_BOOTSTRAP_VERSION = "0.9.9"
 
 def bootstrap_checkout(manifest):
     value = tomllib.loads(manifest.read_text(encoding="utf-8"))
-    return value.get("id") == "blender_master" and value.get("version") == HANDBOOK_BOOTSTRAP_VERSION
+    return (
+        value.get("id") == "blender_master" and value.get("version") == HANDBOOK_BOOTSTRAP_VERSION
+    )
 
 
 def discover(github, snapshot, *, allow_bootstrap=False):
@@ -102,7 +104,11 @@ def download(github, asset, path):
 
 
 def prepare_current(
-    output, *, github=None, allow_bootstrap=False, manifest=ROOT / "blender_master/blender_manifest.toml"
+    output,
+    *,
+    github=None,
+    allow_bootstrap=False,
+    manifest=ROOT / "blender_master/blender_manifest.toml",
 ):
     if output.exists() or output.is_symlink():
         raise ValueError("Output already exists")
@@ -138,7 +144,9 @@ def prepare_current(
     return output / "inventory.json" if releases else None
 
 
-def check_current(directory, *, github=None, manifest=ROOT / "blender_master/blender_manifest.toml"):
+def check_current(
+    directory, *, github=None, manifest=ROOT / "blender_master/blender_manifest.toml"
+):
     """Recheck immediately before deployment, after potentially slow native builds."""
     github = github or GitHub()
     expected = json.loads((directory / "publication.json").read_text())

@@ -1,17 +1,17 @@
 schema_version = "1.0.0"
 
-# Final, never rename: see docs/RELEASING.md, "Extension id".
+# Blender Master id. Distinct from upstream "scenario" as its TRADEMARKS.md requires.
 id = "blender_master"
 version = "0.13.1"
-name = "Scenario"
-tagline = "AI images, video, 3D and PBR materials from Scenario"
-maintainer = "Scenario Inc. <support@scenario.com>"
+name = "Blender Master"
+tagline = "Free local AI images, 3D, video and PBR materials"
+maintainer = "Blender Master contributors"
 type = "add-on"
-website = "https://blender.scenario.com/"
+website = "https://github.com/Malek1414/blender-master"
 tags = ["3D View", "Material", "Import-Export"]
 blender_version_min = "5.0.0"
 license = ["SPDX:GPL-3.0-or-later"]
-copyright = ["2026 Scenario Inc."]
+copyright = ["2026 Scenario Inc.", "2026 Blender Master contributors"]
 
 # Pinned in sdk-wheel-lock.json; staged by tools/wheel_bundle.py.
 platforms = ["linux-x64", "windows-x64", "macos-arm64", "macos-x64"]
@@ -40,7 +40,7 @@ wheels = [
 ]
 
 [permissions]
-network = "api.cloud, clerk, blender.scenario.com (opt-in), 127.0.0.1"
+network = "127.0.0.1 local server and ComfyUI; optional Scenario cloud"
 files = "Save generated media to disk and import it into the scene"
 clipboard = "Copy asset ids, errors and MCP setup; paste into the prompt"
 

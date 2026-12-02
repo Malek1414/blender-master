@@ -15,7 +15,11 @@ from blender_master.core.jobs.film_finishing import (
     prepare_composition,
     validate_composition_draft,
 )
-from blender_master.core.jobs.film_tasks import _task_context, model_task_request, upload_task_reference
+from blender_master.core.jobs.film_tasks import (
+    _task_context,
+    model_task_request,
+    upload_task_reference,
+)
 from blender_master.core.jobs.store import (
     JobIntent,
     JobOrigin,

@@ -75,7 +75,7 @@ def _load(item, data, info, root):
             image.pack()
             if image.packed_file is None:
                 raise ImageApplicationError("Image could not be packed into the blend file")
-            image.name = "Scenario Image"
+            image.name = "Blender Master Image"
             image.filepath = ""
             image.use_fake_user = True
         except BaseException:

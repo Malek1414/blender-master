@@ -68,7 +68,9 @@ def _prepare():
                 import importlib
 
                 name = next(
-                    n for n in bpy.context.preferences.addons.keys() if n.endswith(".blender_master")
+                    n
+                    for n in bpy.context.preferences.addons.keys()
+                    if n.endswith(".blender_master")
                 )
                 generation = importlib.import_module(name + ".blender.generation")
                 lane_state = bpy.context.scene.scenario.lane_state("edit3d")
@@ -89,7 +91,9 @@ def _prepare():
                 import importlib
 
                 name = next(
-                    n for n in bpy.context.preferences.addons.keys() if n.endswith(".blender_master")
+                    n
+                    for n in bpy.context.preferences.addons.keys()
+                    if n.endswith(".blender_master")
                 )
                 generation = importlib.import_module(name + ".blender.generation")
                 lane_state = bpy.context.scene.scenario.lane_state("3d")
@@ -99,7 +103,9 @@ def _prepare():
             # inject a couple of terminal generations (one failed with a long error) to show the error display + collapse all
             import importlib
 
-            name = next(n for n in bpy.context.preferences.addons.keys() if n.endswith(".blender_master"))
+            name = next(
+                n for n in bpy.context.preferences.addons.keys() if n.endswith(".blender_master")
+            )
             runtime = importlib.import_module(name + ".blender.runtime")
             records = importlib.import_module(name + ".core.jobs.records")
             runtime.state.jobs_view.clear()
@@ -125,7 +131,9 @@ def _prepare():
             # build a sample greybox (rich primitives + category colours) and frame it, on the Blockout tab
             import importlib
 
-            name = next(n for n in bpy.context.preferences.addons.keys() if n.endswith(".blender_master"))
+            name = next(
+                n for n in bpy.context.preferences.addons.keys() if n.endswith(".blender_master")
+            )
             blockout = importlib.import_module(name + ".blender.blockout")
             for o in list(bpy.context.scene.objects):
                 if o.type == "MESH":
@@ -233,7 +241,9 @@ def _prepare():
         if ACTION == "composer":
             import importlib
 
-            name = next(n for n in bpy.context.preferences.addons.keys() if n.endswith(".blender_master"))
+            name = next(
+                n for n in bpy.context.preferences.addons.keys() if n.endswith(".blender_master")
+            )
             runtime = importlib.import_module(name + ".blender.runtime")
             state = runtime.state.composer
             state.expanded = True
@@ -247,7 +257,9 @@ def _prepare():
             import json
             import subprocess
 
-            name = next(n for n in bpy.context.preferences.addons.keys() if n.endswith(".blender_master"))
+            name = next(
+                n for n in bpy.context.preferences.addons.keys() if n.endswith(".blender_master")
+            )
             service = importlib.import_module(name + ".blender.mcp_service")
             st = service.status()
             print("mcp status:", st["running"], st["url"])
@@ -293,7 +305,9 @@ def _prepare():
             import importlib
             import pathlib
 
-            name = next(n for n in bpy.context.preferences.addons.keys() if n.endswith(".blender_master"))
+            name = next(
+                n for n in bpy.context.preferences.addons.keys() if n.endswith(".blender_master")
+            )
             capture = importlib.import_module(name + ".blender.capture")
             out_dir = pathlib.Path(OUT).parent
             clip = capture.capture_playblast(

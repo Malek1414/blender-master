@@ -15,6 +15,7 @@ from ..core.api import model_filter, trained_offers
 from ..core.api.catalog import (
     DEFAULT_MODELS,
     LANE_KIND,
+    LOCAL_MODELS,
     MOTION_MODELS,
     MULTIVIEW_HINTS,
     RENDER_LANES,
@@ -108,6 +109,9 @@ def request_catalog():
     runtime.state.catalog_error = ""
     runtime.state.catalog_error_selection = None
     wanted = [m for lane in DEFAULT_MODELS for m in DEFAULT_MODELS[lane]]
+    if runtime.local_backend():
+        # The local server serves only its own models; warming cloud ids would 404.
+        wanted = [m for m in wanted if m in LOCAL_MODELS]
     cached = catalog.load_list_cached("public")
     if cached:
         detailed = []

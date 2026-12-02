@@ -38,7 +38,7 @@ def import_spz(context, path, max_points=DEFAULT_MAX_POINTS, name=None, collecti
         )
     previous = {key: set(getattr(bpy.data, key)) for key in _DATA}
     try:
-        obj = build_points(data, name or "Scenario Splat")
+        obj = build_points(data, name or "Blender Master Splat")
         (collection or context.scene.collection).objects.link(obj)
     except Exception:
         for key in _DATA:

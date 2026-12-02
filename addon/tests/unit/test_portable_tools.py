@@ -50,7 +50,13 @@ def test_build_selects_manifest_zip_and_does_not_copy_a_stale_newer_zip(
     assert candidate != stale
     assert steps[0] == (
         "validate-source",
-        ["--offline-mode", "--command", "extension", "validate", str(build.ROOT / "blender_master")],
+        [
+            "--offline-mode",
+            "--command",
+            "extension",
+            "validate",
+            str(build.ROOT / "blender_master"),
+        ],
     )
     assert steps[-1] == (
         "validate",

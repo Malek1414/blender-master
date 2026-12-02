@@ -257,7 +257,7 @@ def _load_image(data, info):
             image.pack()
             if image.packed_file is None:
                 raise WorldApplicationError("The panorama could not be retained in the blend file")
-            image.name = "Scenario Panorama"
+            image.name = "Blender Master Panorama"
             image.filepath = ""
         return image
     except BaseException:
@@ -305,7 +305,7 @@ def apply_world(scene, filepath, *, expected_receipt=None, media_type=None):
         if media_type is not None and WORLD_MEDIA_FORMATS[media_type] != info.file_format:
             raise WorldApplicationError("The panorama does not match its saved media type")
         image = _load_image(data, info)
-        world = bpy.data.worlds.new("Scenario Panorama")
+        world = bpy.data.worlds.new("Blender Master Panorama")
         world.use_nodes = True
         nodes, links = world.node_tree.nodes, world.node_tree.links
         nodes.clear()

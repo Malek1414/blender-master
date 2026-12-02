@@ -475,7 +475,7 @@ class BlockoutViewTests(unittest.TestCase):
         bpy.ops.ed.undo_push(message="Build blockout")
         # A refined plan lands through maintenance, which records its own step.
         self.blockout._store(self.scene, refined)
-        bpy.ops.ed.undo_push(message="Scenario Blockout plan")
+        bpy.ops.ed.undo_push(message="Blender Master Blockout plan")
         self.assertEqual(bpy.ops.scenario.blockout_build(), {"FINISHED"})
         bpy.ops.ed.undo_push(message="Build blockout")
         props = self.scene.scenario_blockout

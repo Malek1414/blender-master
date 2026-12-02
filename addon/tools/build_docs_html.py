@@ -365,7 +365,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=ROOT / "docs/USER_GUIDE.md")
     parser.add_argument("--template", type=Path, default=ROOT / "docs/handbook-template.html")
-    parser.add_argument("--manifest", type=Path, default=ROOT / "blender_master/blender_manifest.toml")
+    parser.add_argument(
+        "--manifest", type=Path, default=ROOT / "blender_master/blender_manifest.toml"
+    )
     parser.add_argument("--output", type=Path, default=ROOT / "site/index.html")
     parser.add_argument("--inline-images", action="store_true")
     args = parser.parse_args(argv)

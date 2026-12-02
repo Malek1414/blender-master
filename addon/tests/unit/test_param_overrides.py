@@ -112,10 +112,11 @@ def test_tripo_p2_text_starts_a_prop_at_real_size_with_a_light_mesh():
     assert starting_value(P2_TEXT, schema.by_name("prompt")) is None
 
 
-def test_tripo_p2_text_is_the_first_text_to_3d_default_and_the_others_stay_listed():
+def test_tripo_p2_text_is_the_first_cloud_text_to_3d_default_and_the_others_stay_listed():
     others = ("model_meshy-7-1-txt23d", "model_rodin-hyper3d-v2-5-text-to-3d")
     curated = catalog.DEFAULT_MODELS["3d"]
-    assert curated[0] == P2_TEXT
+    # The local server's free model leads; the cloud defaults keep their order after it.
+    assert curated[:2] == [catalog.LOCAL_3D_MODEL, P2_TEXT]
     records = [
         ModelRecord.from_api(
             {"id": model_id, "name": model_id, "capabilities": ["txt23d"], "status": "trained"}

@@ -32,6 +32,12 @@ def configure(package, installed, profile):
     prefs = bpy.context.preferences.addons[package].preferences
     prefs.output_dir = str(profile / "output")
     prefs.api_key = prefs.api_secret = ""
+    # Upstream's suite covers the Scenario cloud path: select it explicitly instead of
+    # Blender Master's Local default, never start a local server, and keep the relay
+    # protocol testable (the shipped build sends nothing). test_local_mode covers Local.
+    prefs.credential_source = "PREFERENCES"
+    prefs.local_autostart = False
+    importlib.import_module(f"{package}.core.telemetry.relay").ENABLED = True
 
 
 def addon_name():

@@ -53,6 +53,7 @@ CONTROLS = {"rating": "feedback_rating", "message": "feedback_message", "email":
 EMPTY = {"rating": "NONE", "message": "", "email": ""}
 SENDING = "Sending your feedback..."
 BUSY = "Your feedback is being sent"
+DISABLED = "Blender Master sends no feedback; report issues on GitHub instead"
 OFFLINE = "Enable Allow Online Access in Blender's System preferences"
 NOTE = (
     "Sent with your extension and Blender versions and system type,",
@@ -321,6 +322,9 @@ class SCENARIO_OT_send_feedback(bpy.types.Operator):
         process()  # a send that ended since the last pump tick
         if sending():
             self.report({"WARNING"}, BUSY)
+            return {"CANCELLED"}
+        if not relay.ENABLED:
+            self.report({"WARNING"}, DISABLED)
             return {"CANCELLED"}
         if not runtime.online():  # access can change after poll
             self.report({"WARNING"}, "Allow Online Access is off; your feedback was not sent")

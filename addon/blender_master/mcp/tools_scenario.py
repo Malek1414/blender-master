@@ -959,7 +959,7 @@ def film_recipe(args):
             "warnings": recipe_warnings(raw),
         }
     # Validation refuses before any change; a reload of the same recipe changes nothing.
-    with file_state.marking("Scenario Film recipe", lambda: _film_fields(scene)):
+    with file_state.marking("Blender Master Film recipe", lambda: _film_fields(scene)):
         if action == "load":
             raw = args["recipe"]
             plan = film_jobs.load_recipe(scene, raw)
@@ -1107,7 +1107,7 @@ def film_shot_review(args):
 
 def build_film_shot(args):
     commands = runtime.ensure_film_jobs().session.film_shots
-    return _built(lambda: commands.approve(args["review_id"]), "Scenario Film shot")
+    return _built(lambda: commands.approve(args["review_id"]), "Blender Master Film shot")
 
 
 def film_timeline_sources(args):
@@ -1137,7 +1137,7 @@ def film_timeline_review(args):
 
 def build_film_timeline(args):
     commands = runtime.ensure_film_jobs().session.film_timeline
-    return _built(lambda: commands.approve(args["review_id"]), "Scenario Film timeline")
+    return _built(lambda: commands.approve(args["review_id"]), "Blender Master Film timeline")
 
 
 def prepare_film_composition(args):
@@ -1222,7 +1222,7 @@ def film_review_status(args):
 
 def build_film_review(args):
     commands = runtime.ensure_film_jobs().session.film_review
-    return _built(lambda: commands.approve(args["review_id"]), "Scenario Film review")
+    return _built(lambda: commands.approve(args["review_id"]), "Blender Master Film review")
 
 
 def _output_folder():
@@ -1495,7 +1495,7 @@ def blockout_plan_status(args):
 def apply_blockout_plan(args):
     result = runtime.blockout_recovery(args["context_id"]).apply(args["review_id"])
     # The native Use saved plan operator declares Undo; an agent's approval is marked here.
-    file_state.mark_modified("Scenario Blockout plan")
+    file_state.mark_modified("Blender Master Blockout plan")
     return result
 
 

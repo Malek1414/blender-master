@@ -154,7 +154,9 @@ def env(tmp_path, monkeypatch):
     )
     e.audio = e.sources._directory(scope, "score") / "source.bin"
     monkeypatch.setattr(media_probe, "probe_tool", lambda: tmp_path / "ffprobe")
-    monkeypatch.setattr("blender_master.core.jobs.film_media.probe_tool", lambda: tmp_path / "ffprobe")
+    monkeypatch.setattr(
+        "blender_master.core.jobs.film_media.probe_tool", lambda: tmp_path / "ffprobe"
+    )
 
     def probe(command, *, stdout, **options):
         e.probes.append((command, threading.current_thread()))

@@ -3,7 +3,13 @@
 """A price revoked by a scene change is requested again once the scene settles."""
 
 from blender_master.core.jobs.origins import OriginRevisions
-from blender_master.core.jobs.quote_refresh import EXPIRED, NOT_QUEUED, SCENE_CHANGED, SETTLE, Settle
+from blender_master.core.jobs.quote_refresh import (
+    EXPIRED,
+    NOT_QUEUED,
+    SCENE_CHANGED,
+    SETTLE,
+    Settle,
+)
 
 
 def test_a_revoked_price_stays_revoked_until_a_new_one_is_captured():

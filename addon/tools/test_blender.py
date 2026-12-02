@@ -99,7 +99,13 @@ def run(args):
         if not args.zip:
             step(
                 "validate-source",
-                ["--offline-mode", "--command", "extension", "validate", str(ROOT / "blender_master")],
+                [
+                    "--offline-mode",
+                    "--command",
+                    "extension",
+                    "validate",
+                    str(ROOT / "blender_master"),
+                ],
             )
         manifest = tomllib.loads((ROOT / "blender_master/blender_manifest.toml").read_text())
         candidate = directory / f"{manifest['id']}-{manifest['version']}.zip"

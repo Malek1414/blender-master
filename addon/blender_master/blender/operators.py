@@ -37,7 +37,7 @@ from . import (
 
 class SCENARIO_OT_test_connection(bpy.types.Operator):
     bl_idname = "scenario.test_connection"
-    bl_label = "Test Scenario connection"
+    bl_label = "Test connection"
     bl_description = "Check Scenario model access with the selected credentials"
 
     def execute(self, context):
@@ -295,7 +295,7 @@ def drop_target(context):
 
 class SCENARIO_OT_drop_reference(bpy.types.Operator):
     bl_idname = "scenario.drop_reference"
-    bl_label = "Add as Scenario reference"
+    bl_label = "Add as reference"
     bl_description = "Add dropped images as references of the current Scenario form"
     bl_options = {"INTERNAL"}
     directory: StringProperty(subtype="DIR_PATH", options={"HIDDEN", "SKIP_SAVE"})
@@ -333,7 +333,7 @@ class SCENARIO_FH_reference_drop(bpy.types.FileHandler):
     """Images dropped on the Scenario sidebar join the current form's image input."""
 
     bl_idname = "SCENARIO_FH_reference_drop"
-    bl_label = "Scenario reference"
+    bl_label = "Reference"
     bl_import_operator = "scenario.drop_reference"
     bl_file_extensions = ";".join(reference_drop.IMAGE_EXTENSIONS)
 

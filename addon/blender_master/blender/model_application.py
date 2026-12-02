@@ -291,9 +291,9 @@ def _publish(scene, objects, cursor, asset_id, anchor, members=(), scale=1.0):
     A uniform root scale keeps the anchor (the bottom center) on the cursor. The
     returned application carries the group's measured world bounds.
     """
-    collection = bpy.data.collections.new("Scenario Model")
+    collection = bpy.data.collections.new("Blender Master Model")
     scene.collection.children.link(collection)
-    root = bpy.data.objects.new("Scenario Model", None)
+    root = bpy.data.objects.new("Blender Master Model", None)
     collection.objects.link(root)
     for obj in objects:
         for owner in tuple(obj.users_collection):

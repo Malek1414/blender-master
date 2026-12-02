@@ -30,7 +30,12 @@ from blender_master.core.jobs.store import (
     StoreConflict,
 )
 from blender_master.core.jobs.workers import JobWorkers
-from blender_master.core.jobs.workflow_nodes import BLOCKED, StepError, definition_links, pending_steps
+from blender_master.core.jobs.workflow_nodes import (
+    BLOCKED,
+    StepError,
+    definition_links,
+    pending_steps,
+)
 
 SCOPE = JobScope("https://service.example.invalid/v1", "account", "project", "team")
 INTENT = JobIntent(

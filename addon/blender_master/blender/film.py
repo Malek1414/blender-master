@@ -251,7 +251,7 @@ class SCENARIO_PT_film(bpy.types.Panel):
     bl_label = "Film"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
-    bl_category = "Scenario"
+    bl_category = "Blender Master"
     bl_options = {"DEFAULT_CLOSED"}
     bl_order = 20
 

@@ -52,7 +52,8 @@ def test_capture_evidence_and_cleanup(tmp_path, monkeypatch, failure):
     candidate = tmp_path / "input.zip"
     with zipfile.ZipFile(candidate, "w") as archive:
         archive.writestr(
-            "blender_manifest.toml", 'id="blender_master"\nversion="0.9.9"\nblender_version_min="5.0.0"'
+            "blender_manifest.toml",
+            'id="blender_master"\nversion="0.9.9"\nblender_version_min="5.0.0"',
         )
         archive.writestr("LICENSE", "fixture")
         archive.writestr("__init__.py", "# installed fixture")

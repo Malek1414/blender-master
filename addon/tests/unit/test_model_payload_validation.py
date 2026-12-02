@@ -13,7 +13,12 @@ import pytest
 
 from blender_master.core.api.sdk_adapter import Credentials, SDKAdapter
 from blender_master.core.schema.forms import prepare_run, validate_parameters
-from blender_master.core.schema.params import clause_inputs, exclusive_clauses, parse_schema, validate
+from blender_master.core.schema.params import (
+    clause_inputs,
+    exclusive_clauses,
+    parse_schema,
+    validate,
+)
 
 FIXTURES = Path(__file__).parents[1] / "fixtures/models"
 

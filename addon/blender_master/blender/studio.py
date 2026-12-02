@@ -122,7 +122,7 @@ def draw_connection(layout, context):
         project = getattr(prefs, "project_id", "").strip()
         box.label(text="Project: " + (project or "Default scope"))
     box.operator(
-        "preferences.addon_show", text="Open Scenario Preferences", icon="PREFERENCES"
+        "preferences.addon_show", text="Open Blender Master Preferences", icon="PREFERENCES"
     ).module = runtime.PACKAGE
     box.label(text="Changing credentials or project requires fresh estimates")
     draw_panel(layout, context, panels.SCENARIO_PT_agents)
@@ -141,7 +141,7 @@ def draw_view(layout, context, *, width):
 def _draw_page(layout, context, width):
     view = context.window_manager.scenario_studio_view
     header = layout.row()
-    header.label(text="Scenario Studio", icon="SHADERFX")
+    header.label(text="Blender Master Studio", icon="SHADERFX")
     header.label(text=context.scene.name, icon="SCENE_DATA")
     feedback = header.row()
     feedback.alignment = "RIGHT"  # its own width at the right, not a third of the row
@@ -185,7 +185,7 @@ def _draw_page(layout, context, width):
 
 class SCENARIO_OT_open_studio(bpy.types.Operator):
     bl_idname = "scenario.open_studio"
-    bl_label = "Open Scenario Studio"
+    bl_label = "Open Blender Master Studio"
     bl_description = "Open expanded creation, Film, jobs and results using the current shared form and connection"
     bl_options = {"INTERNAL"}
 

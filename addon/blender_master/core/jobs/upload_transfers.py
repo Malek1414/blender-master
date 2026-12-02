@@ -3,7 +3,7 @@
 """One credential-free signed PUT attempt for an immutable, verified upload part."""
 
 import hashlib
-import http.client
+import http.client  # noqa: F401 - connections come from the policy; tests patch through here
 import re
 import ssl
 import time
@@ -33,8 +33,8 @@ class S3UploadPolicy(StoragePolicy):
     before selecting a part URL. See docs/SDK_UPLOADS.md for the trust boundary.
     """
 
-    def __init__(self, *, max_bytes=8 * 1024 * 1024):
-        super().__init__(frozenset({"s3.amazonaws.com"}), max_bytes=max_bytes)
+    def __init__(self, *, max_bytes=8 * 1024 * 1024, loopback=frozenset()):
+        super().__init__(frozenset({"s3.amazonaws.com"}), max_bytes=max_bytes, loopback=loopback)
 
     def _allows_host(self, host):
         if not _host(host):
@@ -100,7 +100,7 @@ class PartUploader:
             deadline = time.monotonic() + self._policy.total_timeout
             context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
             context.load_verify_locations(cafile=certifi.where())
-            connection = http.client.HTTPSConnection(
+            connection = self._policy.connection(
                 host,
                 timeout=min(
                     self._policy.connect_timeout, self._policy.timeout, self._policy.total_timeout

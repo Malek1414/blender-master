@@ -207,14 +207,14 @@ class SplatApplicationTests(unittest.TestCase):
         self.assertEqual(material.node_tree.nodes["Splat colour"].attribute_name, "splat_color")
 
     def test_new_node_group_and_material_never_reuse_existing_data(self):
-        material = bpy.data.materials.new("Scenario Splat")
+        material = bpy.data.materials.new("Blender Master Splat")
         material.diffuse_color = (0.1, 0.2, 0.3, 1.0)
         color = tuple(material.diffuse_color)
-        group = bpy.data.node_groups.new("Scenario Splat Points", "GeometryNodeTree")
+        group = bpy.data.node_groups.new("Blender Master Splat Points", "GeometryNodeTree")
         self.before = self.data()
         splat = self.decode(splat_records([(0.0, 0.0, 0.0), (1.0, 0.0, 0.0)]), "model/splat")
         (obj,) = self.apply(splat, fmt="splat").objects
-        modifier = obj.modifiers["Scenario Splat Points"]
+        modifier = obj.modifiers["Blender Master Splat Points"]
         self.assertEqual(modifier.type, "NODES")
         self.assertIsNot(modifier.node_group, group)
         self.assertIn(modifier.node_group, self.data()["node_groups"] - self.before["node_groups"])
@@ -230,7 +230,7 @@ class SplatApplicationTests(unittest.TestCase):
         data = splat_records(points[:199], scale=0.01) + splat_records(points[199:], scale=500.0)
         splat = self.decode(data, "model/splat", max_points=1000)
         (obj,) = self.apply(splat, fmt="splat").objects
-        modifier = obj.modifiers["Scenario Splat Points"]
+        modifier = obj.modifiers["Blender Master Splat Points"]
         tree = modifier.node_group
         cap = tree.interface.items_tree["Max radius"].default_value
         self.assertAlmostEqual(cap, self.module.max_radius(splat), places=6)
@@ -313,7 +313,7 @@ class SplatApplicationTests(unittest.TestCase):
         self.assertEqual(self.data(), self.before)
 
     def test_prototype_spz_import_delegates_to_the_fresh_builder(self):
-        material = bpy.data.materials.new("Scenario Splat")
+        material = bpy.data.materials.new("Blender Master Splat")
         material.diffuse_color = (0.1, 0.2, 0.3, 1.0)
         color = tuple(material.diffuse_color)
         path = Path(tempfile.mkdtemp(prefix="scenario-spz-")) / "world.spz"

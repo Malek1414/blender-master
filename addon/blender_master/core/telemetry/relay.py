@@ -19,6 +19,9 @@ import certifi
 from ..api.user_agent import user_agent_string
 
 BASE_URL = "https://blender.scenario.com/telemetry/v1"
+# Blender Master is an independent fork: it sends no usage data or feedback to
+# Scenario's relay. The protocol code stays so the fork can merge upstream changes.
+ENABLED = False
 TIMEOUT = 5.0
 MAX_BODY = 64 * 1024  # the relay refuses larger bodies with 413
 VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")

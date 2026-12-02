@@ -55,6 +55,14 @@ def _positive(value):
     )
 
 
+def _loopback_origin(value):
+    """`127.0.0.1:<port>` exactly: a literal loopback address, never a resolvable name."""
+    if not isinstance(value, str) or not value.startswith("127.0.0.1:"):
+        return False
+    port = value.removeprefix("127.0.0.1:")
+    return port.isascii() and port.isdigit() and 0 < int(port) < 65536 and port == str(int(port))
+
+
 def _host(value):
     return (
         isinstance(value, str)
@@ -86,6 +94,9 @@ class StoragePolicy:
     total_timeout: float = 300.0
     min_rate: int = 256 * 1024
     max_total_timeout: float = 1800.0
+    # Exact `127.0.0.1:<port>` origins of the local server that may use plain
+    # HTTP. Empty by default: every other destination stays HTTPS-only.
+    loopback: frozenset[str] = frozenset()
 
     def __post_init__(self):
         if (
@@ -110,6 +121,10 @@ class StoragePolicy:
             raise ValueError("Configure finite positive timeouts")
         if not _positive(self.min_rate):
             raise ValueError("Configure a positive minimum transfer rate")
+        if not isinstance(self.loopback, frozenset) or not all(
+            _loopback_origin(origin) for origin in self.loopback
+        ):
+            raise ValueError("Configure exact loopback origins as 127.0.0.1:<port>")
 
     def deadline(self, size=None):
         """Seconds one attempt may take for ``size`` bytes; the floor when unknown."""
@@ -128,6 +143,16 @@ class StoragePolicy:
         try:
             parsed = urlsplit(url)
             if (
+                parsed.scheme == "http"
+                and parsed.netloc in self.loopback
+                and parsed.username is None
+                and parsed.password is None
+                and not parsed.fragment
+            ):
+                return parsed.netloc, (parsed.path or "/") + (
+                    f"?{parsed.query}" if parsed.query else ""
+                )
+            if (
                 parsed.scheme != "https"
                 or not self._allows_host(parsed.hostname)
                 or parsed.username is not None
@@ -143,6 +168,12 @@ class StoragePolicy:
 
     def _allows_host(self, host):
         return host in self.hosts
+
+    def connection(self, host, *, timeout, context):
+        """A fresh connection to a destination this policy returned."""
+        if host in self.loopback:
+            return http.client.HTTPConnection(host, timeout=timeout)
+        return http.client.HTTPSConnection(host, timeout=timeout, context=context)
 
 
 @dataclass(frozen=True)
@@ -438,7 +469,7 @@ class ResultDownloader:
             visited = {target}
             for redirects in range(3):
                 remaining = check_permission_and_deadline()
-                connection = http.client.HTTPSConnection(
+                connection = self._policy.connection(
                     host,
                     timeout=min(self._policy.connect_timeout, self._policy.timeout, remaining),
                     context=context,

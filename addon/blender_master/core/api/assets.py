@@ -8,6 +8,7 @@ import time
 import urllib.parse
 import urllib.request
 
+from .endpoints import secure_or_loopback
 from .errors import NetworkError, ScenarioError
 from .user_agent import user_agent_string
 
@@ -19,7 +20,7 @@ def _check_url(url):
         valid = (
             isinstance(url, str)
             and not any(ord(char) <= 32 or ord(char) == 127 for char in url)
-            and parts.scheme == "https"
+            and secure_or_loopback(url)
             and bool(parts.hostname)
             and parts.username is None
             and parts.password is None

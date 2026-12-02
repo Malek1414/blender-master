@@ -69,7 +69,9 @@ def plane_material(name, image, *, alpha=False, unlit=False):
     return material
 
 
-def add_image_plane(scene, image, *, cursor, alpha=False, unlit=False, name="Scenario Image Plane"):
+def add_image_plane(
+    scene, image, *, cursor, alpha=False, unlit=False, name="Blender Master Image Plane"
+):
     """Link a new upright plane showing `image` to the scene's own collection.
 
     The plane is PLANE_HEIGHT tall, as wide as the image's aspect, faces the

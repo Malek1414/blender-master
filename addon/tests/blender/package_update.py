@@ -913,7 +913,10 @@ def check_version(profile, expected):
     if PACKAGE not in bpy.context.preferences.addons:
         raise RuntimeError("Scenario is no longer enabled")
     addon = importlib.import_module(PACKAGE)
-    if Path(addon.__file__).resolve() != profile / "extensions/update_fixture/blender_master/__init__.py":
+    if (
+        Path(addon.__file__).resolve()
+        != profile / "extensions/update_fixture/blender_master/__init__.py"
+    ):
         raise RuntimeError("Scenario loaded outside the disposable profile")
     if addon.__version__ != expected or not hasattr(bpy.types.Scene, "blender_master"):
         raise RuntimeError("Updated package version or registered scene properties do not match")

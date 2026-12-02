@@ -381,13 +381,13 @@ class ResultTests(fixture(model_tests.ModelGenerationTests)):
         with file_marks(self) as marks:
             status = self.finish_application(self.prepare_world(request_id))
         self.assertEqual(status["status"], "applied", status)
-        self.assertEqual(marks, ["Scenario World"])
+        self.assertEqual(marks, ["Blender Master World"])
         self.assertTrue(bpy.data.is_dirty)
         restore = self.prepare_world(request_id, restore=True)
         with file_marks(self, clean=False) as marks:
             self.tools.apply_result_application(self.import_args(restore))
         self.assertEqual(bpy.context.scene.world, previous)
-        self.assertEqual(marks, ["Scenario World restore"])
+        self.assertEqual(marks, ["Blender Master World restore"])
 
     def test_a_refused_world_restoration_leaves_the_file_clean(self):
         request_id = self.recovered_panorama()
@@ -435,13 +435,13 @@ class ResultTests(fixture(model_tests.ModelGenerationTests)):
             self.tools.film_recipe({"action": "load", "recipe": recipe})
             self.tools.film_recipe({})  # Inspection changes nothing.
         self.assertEqual(bpy.context.scene.scenario_film.title, "Marked recipe")
-        self.assertEqual(marks, ["Scenario Film recipe"])
+        self.assertEqual(marks, ["Blender Master Film recipe"])
         self.assertTrue(bpy.data.is_dirty)
         with file_marks(self, clean=False) as marks:
             self.tools.film_recipe({"action": "load", "recipe": recipe})  # The same recipe.
             self.assertEqual(marks, [])
             self.tools.film_recipe({"action": "new_production"})
-        self.assertEqual(marks, ["Scenario Film recipe"])
+        self.assertEqual(marks, ["Blender Master Film recipe"])
 
     def test_refused_film_recipes_leave_the_file_clean(self):
         with file_marks(self) as marks:
@@ -477,7 +477,7 @@ class ResultTests(fixture(model_tests.ModelGenerationTests)):
         ):
             self.tools.film_recipe({"action": "load", "recipe": recipe})
         self.assertTrue(bpy.context.scene.scenario_film.recipe_json)
-        self.assertEqual(marks, ["Scenario Film recipe"])
+        self.assertEqual(marks, ["Blender Master Film recipe"])
         self.assertTrue(bpy.data.is_dirty)
 
     def test_native_film_recipe_operators_record_undo(self):
@@ -531,7 +531,7 @@ class FilmReviewTests(fixture(review_tests.FilmReviewControlTests)):
         with file_marks(self) as marks:
             status = self.tools.build_film_review({"review_id": identifier})
         self.assertEqual(status["phase"], "BUILT", status)
-        self.assertEqual(marks, ["Scenario Film review"])
+        self.assertEqual(marks, ["Blender Master Film review"])
         self.assertTrue(bpy.data.is_dirty)
 
     def test_native_build_records_its_own_undo_step(self):
@@ -578,7 +578,7 @@ class FilmReviewTests(fixture(review_tests.FilmReviewControlTests)):
             status = self.tools.build_film_review({"review_id": identifier})
         self.assertEqual(status["phase"], "UNCERTAIN", status)
         self.assertTrue(status["review_scene"])
-        self.assertEqual(marks, ["Scenario Film review"])
+        self.assertEqual(marks, ["Blender Master Film review"])
         self.assertTrue(bpy.data.is_dirty)
 
 
@@ -593,7 +593,7 @@ class FilmShotTests(fixture(shot_tests.FilmShotControlTests)):
         with file_marks(self) as marks:
             status = self.tools.build_film_shot({"review_id": identifier})
         self.assertEqual(status["phase"], "BUILT", status)
-        self.assertEqual(marks, ["Scenario Film shot"])
+        self.assertEqual(marks, ["Blender Master Film shot"])
         self.assertTrue(bpy.data.is_dirty)
 
     def test_an_uncertain_build_that_built_nothing_leaves_the_file_unmarked(self):
@@ -621,7 +621,7 @@ class FilmTimelineTests(fixture(timeline_tests.FilmTimelineControlTests)):
         with file_marks(self) as marks:
             status = self.tools.build_film_timeline({"review_id": identifier})
         self.assertEqual(status["phase"], "BUILT", status)
-        self.assertEqual(marks, ["Scenario Film timeline"])
+        self.assertEqual(marks, ["Blender Master Film timeline"])
         self.assertTrue(bpy.data.is_dirty)
 
 
@@ -633,7 +633,7 @@ class BlockoutTests(fixture(blockout_tests.BlockoutJobsTests)):
             self.advance(item)
         self.assertEqual(item.phase, "DONE", item.error)
         self.assertTrue(self.scene.scenario_blockout.plan_json)
-        self.assertEqual(marks, ["Scenario Blockout plan"])
+        self.assertEqual(marks, ["Blender Master Blockout plan"])
         self.assertTrue(bpy.data.is_dirty)
 
     def test_agent_recovered_plan_marks_the_file(self):
@@ -643,7 +643,7 @@ class BlockoutTests(fixture(blockout_tests.BlockoutJobsTests)):
         with file_marks(self, clean=False) as marks:
             self.mcp.apply_blockout_plan(keys)
         self.assertTrue(self.scene.scenario_blockout.plan_json)
-        self.assertEqual(marks, ["Scenario Blockout plan"])
+        self.assertEqual(marks, ["Blender Master Blockout plan"])
         self.assertTrue(bpy.data.is_dirty)
 
 

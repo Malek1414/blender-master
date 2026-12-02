@@ -1147,7 +1147,7 @@ class RiggedSourceTests(unittest.TestCase):
         self.assertEqual(tuple(self.source.data.materials), materials)
         self.assertEqual(len(self.source.modifiers), 1)
         modifier = self.source.modifiers[0]
-        self.assertEqual((modifier.name, modifier.object), ("Scenario Rig", result.rig))
+        self.assertEqual((modifier.name, modifier.object), ("Blender Master Rig", result.rig))
         self.assertNotIn("Old bone", self.source.vertex_groups)
         self.assertTrue(
             all(group.name in result.rig.data.bones for group in self.source.vertex_groups)
@@ -1181,7 +1181,7 @@ class RiggedSourceTests(unittest.TestCase):
         second = self.apply(policy="RIG")
         self.assertEqual(
             (self.source.modifiers[0].name, self.source.modifiers[0].object),
-            ("Scenario Rig", second.rig),
+            ("Blender Master Rig", second.rig),
         )
         self.assertEqual(second.original.modifiers[0].object, first.rig)
 
@@ -1258,7 +1258,7 @@ class RiggedSourceTests(unittest.TestCase):
         ):
             self.apply(policy="RIG")
         self.assertNotIsInstance(raised.exception, self.module.MeshResultApplicationError)
-        self.assertEqual(self.source.modifiers[0].name, "Scenario Rig")
+        self.assertEqual(self.source.modifiers[0].name, "Blender Master Rig")
         self.assertEqual(_rig_state(self.old_rig), self.old_rig_state)
 
     def test_changed_skin_or_rig_makes_the_target_stale_before_import(self):
@@ -1306,7 +1306,7 @@ class RiggedSourceTests(unittest.TestCase):
         bpy.context.view_layer.update()
         self.mesh.validate_target(self.target)
         self.apply(policy="RIG")
-        self.assertEqual(self.source.modifiers[0].name, "Scenario Rig")
+        self.assertEqual(self.source.modifiers[0].name, "Blender Master Rig")
 
     def test_static_policies_reject_rigged_source_before_import(self):
         for policy in ("REMESH", "UV", "RETEXTURE", "PARTS"):
@@ -4319,7 +4319,9 @@ class SeveralSourcesTests(unittest.TestCase):
 
     def assert_weights(self, weights, rig):
         for index, obj in enumerate(self.sources):
-            self.assertEqual([(m.name, m.object) for m in obj.modifiers], [("Scenario Rig", rig)])
+            self.assertEqual(
+                [(m.name, m.object) for m in obj.modifiers], [("Blender Master Rig", rig)]
+            )
             names = [group.name for group in obj.vertex_groups]
             for vertex in obj.data.vertices:
                 actual = {names[group.group]: group.weight for group in vertex.groups}
@@ -4581,7 +4583,7 @@ class SeveralSourcesTests(unittest.TestCase):
         """Every published source is still skinned: no rollback started."""
         for obj, data in zip(self.sources[:count], self.data, strict=False):
             self.assertIsNot(obj.data, data)
-            self.assertEqual([m.name for m in obj.modifiers], ["Scenario Rig"])
+            self.assertEqual([m.name for m in obj.modifiers], ["Blender Master Rig"])
 
     def test_rig_rollback_checks_every_source_before_unwinding_any(self):
         self.result(self.rig({}))

@@ -191,14 +191,12 @@ def test_network_permission_matches_code():
     assert declared == bool(uses), f"Network imports: {uses}; declared={declared}"
 
 
-def test_network_permission_discloses_the_api_the_usage_relay_and_the_local_listener():
-    # Local MCP starts by default in GUI sessions with Online Access on (#448), the
-    # opt-in usage data goes to the relay on blender.scenario.com (#128) and the browser
-    # sign-in talks to clerk.scenario.com. Exact text: it names the API host, the sign-in
-    # host, the opt-in relay and the loopback listener in Blender's 64 characters.
-    assert permissions()["network"] == (
-        "api.cloud, clerk, blender.scenario.com (opt-in), 127.0.0.1"
-    )
+def test_network_permission_discloses_the_local_server_and_the_optional_cloud():
+    # Blender Master talks to its loopback server (and ComfyUI) by default and to the
+    # Scenario cloud only when a cloud credential source is selected. No telemetry.
+    network = permissions()["network"]
+    assert network == "127.0.0.1 local server and ComfyUI; optional Scenario cloud"
+    assert len(network) <= 64
 
 
 def test_permission_reasons_follow_manifest_rules():
@@ -209,6 +207,6 @@ def test_permission_reasons_follow_manifest_rules():
         assert terse_description(reason), name
 
 
-def test_manifest_website_points_at_the_published_handbook():
+def test_manifest_website_points_at_the_fork_repository():
     website = manifest()["website"]
-    assert website == "https://blender.scenario.com/", website
+    assert website == "https://github.com/Malek1414/blender-master", website

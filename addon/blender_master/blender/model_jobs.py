@@ -3406,7 +3406,7 @@ class ModelJobs:
             application = self._world_application(request_id, ticket.destination)
             # Neither the native nor the agent restoration runs inside an Undo
             # operator. A refusal restores nothing and leaves the file clean.
-            with file_state.marking("Scenario World restore", lambda: application.restored):
+            with file_state.marking("Blender Master World restore", lambda: application.restored):
                 application.restore()
             worlds = self._worlds[request_id]
             del worlds[ticket.destination.scene_id]

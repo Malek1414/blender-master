@@ -25,11 +25,12 @@ from urllib.parse import urlsplit
 from weakref import WeakValueDictionary
 
 from ..schema.forms import prepare_run, record_schema
+from .endpoints import CLOUD_API_URL, secure_or_loopback
 from .oauth import SignInError
 from .sdk_extensions import SDKResourceExtensions
 from .user_agent import user_agent_string
 
-API_URL = "https://api.cloud.scenario.com/v1"
+API_URL = CLOUD_API_URL
 # The API reference states no get-bulk batch limit; stay small until a capture
 # establishes one, and bound each call so a refresh cannot fan out reads.
 MODEL_BULK_CHUNK = 50
@@ -743,14 +744,16 @@ class SDKAdapter:
     ):
         url = urlsplit(base_url)
         if (
-            url.scheme != "https"
+            not secure_or_loopback(base_url)
             or not url.hostname
             or url.username
             or url.password
             or url.query
             or url.fragment
         ):
-            raise ValueError("Use an HTTPS API base URL without credentials, query or fragment")
+            raise ValueError(
+                "Use an HTTPS (or local loopback) API base URL without credentials, query or fragment"
+            )
         if not callable(online):
             raise TypeError("An online-access predicate is required")
         if isinstance(timeout, bool) or not math.isfinite(timeout) or timeout <= 0:

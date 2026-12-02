@@ -302,7 +302,7 @@ def _bind(target, bound, rig, names, weights, imported_modifier):
         settings = mesh.modifier_settings(old)
         target.obj.modifiers.remove(old)
         bound.previous = settings
-    modifier = bound.modifier = target.obj.modifiers.new("Scenario Rig", "ARMATURE")
+    modifier = bound.modifier = target.obj.modifiers.new("Blender Master Rig", "ARMATURE")
     modifier.object = rig
     modifier.use_vertex_groups = True
     modifier.use_bone_envelopes = False

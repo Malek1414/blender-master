@@ -16,7 +16,12 @@ import copy
 import pytest
 
 from blender_master.core.jobs import workflow_nodes as nodes
-from blender_master.core.jobs.workflow_nodes import BLOCKED, StepError, definition_links, pending_steps
+from blender_master.core.jobs.workflow_nodes import (
+    BLOCKED,
+    StepError,
+    definition_links,
+    pending_steps,
+)
 
 SIGNED = "https://cdn.example.invalid/asset?X-Signature=private-signature"
 CREATED = "2026-10-10T10:56:00.366Z"

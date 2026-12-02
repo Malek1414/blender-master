@@ -85,7 +85,9 @@ def main(argv=None):
     parser.add_argument("--output", type=Path, default=ROOT / "site", help="New site directory")
     parser.add_argument("--source", type=Path, default=ROOT / "docs/USER_GUIDE.md")
     parser.add_argument("--template", type=Path, default=ROOT / "docs/handbook-template.html")
-    parser.add_argument("--manifest", type=Path, default=ROOT / "blender_master/blender_manifest.toml")
+    parser.add_argument(
+        "--manifest", type=Path, default=ROOT / "blender_master/blender_manifest.toml"
+    )
     parser.add_argument("--ref", default="main", help="Git ref that handbook links point to")
     args = parser.parse_args(argv)
     if args.timeout <= 0:

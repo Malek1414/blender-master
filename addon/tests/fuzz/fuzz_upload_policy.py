@@ -19,7 +19,12 @@ from pathlib import Path
 
 from support import DataProvider, split
 
-from blender_master.mcp.upload_policy import ChosenFiles, UploadRefused, allowed_upload, resolve_file
+from blender_master.mcp.upload_policy import (
+    ChosenFiles,
+    UploadRefused,
+    allowed_upload,
+    resolve_file,
+)
 
 PROVIDER = DataProvider
 CAFE = "café.bin"

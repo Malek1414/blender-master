@@ -118,7 +118,7 @@ def apply_camera_background(scene, camera, item, path, *, frame=None):
             clip = bpy.data.movieclips.load(str(copy), check_existing=False)
             if min(clip.size) <= 0 or clip.frame_duration <= 0:
                 raise LandingApplicationError("Blender could not decode the video")
-            clip.name = "Scenario Video"
+            clip.name = "Blender Master Video"
             clip.frame_start = frame
             clip["scenario_asset"] = item.asset.asset_id
         else:

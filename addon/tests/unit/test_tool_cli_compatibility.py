@@ -168,7 +168,8 @@ def test_no_build_does_not_fall_back_to_another_archive(tools, tmp_path, monkeyp
 
 
 @pytest.mark.parametrize(
-    ("identity", "version"), [("../blender_master", "0.9.9"), ("blender_master", "../0.9.9"), ("blender_master", "")]
+    ("identity", "version"),
+    [("../blender_master", "0.9.9"), ("blender_master", "../0.9.9"), ("blender_master", "")],
 )
 def test_no_build_rejects_invalid_manifest_path_components(
     tools, tmp_path, monkeypatch, identity, version

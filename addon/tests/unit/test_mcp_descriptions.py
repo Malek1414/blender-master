@@ -275,7 +275,11 @@ def test_job_tools_advertise_both_reference_spellings_without_requiring_legacy_i
 
 
 def test_organization_tools_review_before_one_unrepeated_write():
-    from blender_master.core.jobs.organization import MAX_COLLECTION_ASSETS, MAX_TAG_CHANGES, Operation
+    from blender_master.core.jobs.organization import (
+        MAX_COLLECTION_ASSETS,
+        MAX_TAG_CHANGES,
+        Operation,
+    )
 
     _, calls = specs("tools_scenario")
     found = {call.args[0].value: call for call in calls}

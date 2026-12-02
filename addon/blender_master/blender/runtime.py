@@ -12,7 +12,7 @@ import bpy
 
 from .. import prefs as prefs_module
 from ..core import config
-from ..core.api import oauth
+from ..core.api import endpoints, oauth
 from ..core.api.errors import ScenarioError
 from ..core.api.sdk_adapter import Credentials as SDKCredentials
 from ..core.api.sdk_catalog import SDKCatalog
@@ -219,7 +219,31 @@ ONLINE_ACCESS_NEEDED = "Scenario needs Blender's Allow Online Access"
 STARTED_OFFLINE = "Blender started in offline mode (--offline-mode); restart it without that option"
 
 
+def local_backend():
+    """True when generations run on this computer through the local server."""
+    p = prefs()
+    return getattr(p, "credential_source", "LOCAL") == "LOCAL"
+
+
+def local_port():
+    p = prefs()
+    return int(getattr(p, "local_port", endpoints.LOCAL_PORT) or endpoints.LOCAL_PORT)
+
+
+def service_url():
+    """The API base URL of the selected credential source."""
+    return endpoints.local_api_url(local_port()) if local_backend() else endpoints.CLOUD_API_URL
+
+
+def local_loopback():
+    """The loopback origin storage transfers may use, or none for the cloud."""
+    return frozenset({f"{endpoints.LOCAL_HOST}:{local_port()}"}) if local_backend() else frozenset()
+
+
 def online():
+    # The local server is on this computer: Blender's internet permission does not gate it.
+    if local_backend():
+        return True
     return bool(getattr(bpy.app, "online_access", True))
 
 
@@ -328,7 +352,7 @@ def set_browser_session(session):
 
 def credentials():
     p = prefs()
-    source = p.credential_source if p else "PREFERENCES"
+    source = p.credential_source if p else "LOCAL"
     account = None
     if source == "BROWSER":
         session = browser_session()
@@ -338,6 +362,7 @@ def credentials():
         p.api_secret if p else "",
         source=source,
         account=account,
+        local_port=local_port(),
     )
 
 
@@ -427,7 +452,11 @@ def ensure_catalog():
             else:
                 selected = SDKCredentials(creds.key, creds.secret)
                 selected.authorization()
-                storage = {}
+                storage = {"service": service_url()}
+                if local_backend():
+                    from . import local_service
+
+                    local_service.ensure_running()
         except ValueError:
             raise ScenarioError(
                 0, "The selected credentials are not a valid API key and secret"
@@ -512,7 +541,10 @@ def ensure_job_session():
         try:
             # Exact hosts documented by Scenario's CDN and asset-retrieval guides.
             # Never derive this allowlist from a service response or signed URL.
-            policy = StoragePolicy(frozenset({"cdn.cloud.scenario.com", "cdn.scenario.com"}))
+            policy = StoragePolicy(
+                frozenset({"cdn.cloud.scenario.com", "cdn.scenario.com"}),
+                loopback=local_loopback(),
+            )
             root = paths().state_dir / "shared-results"
             root.mkdir(mode=0o700, parents=True, exist_ok=True)
             upload_root = paths().state_dir / "shared-uploads"
@@ -533,7 +565,9 @@ def ensure_job_session():
                 result_root=root,
                 upload_store=UploadStore(upload_root / "uploads.sqlite3", state.job_store.scope),
                 upload_sources=UploadSources(source_root),
-                part_uploader=PartUploader(S3UploadPolicy(), online_access=catalog.network_allowed),
+                part_uploader=PartUploader(
+                    S3UploadPolicy(loopback=local_loopback()), online_access=catalog.network_allowed
+                ),
                 preview_root=preview_root,
                 preview_waveform=waveform_spec(),
                 spend=session_spend(state.job_store.scope),

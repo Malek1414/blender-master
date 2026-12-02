@@ -157,7 +157,7 @@ def _mapping(target, tile_size):
 
 
 def _build(images, uv_name, mapping):
-    material = bpy.data.materials.new("Scenario Material")
+    material = bpy.data.materials.new("Blender Master Material")
     material.use_nodes = True
     tree = material.node_tree
     tree.nodes.clear()
