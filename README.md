@@ -26,12 +26,21 @@ Blender (Blender Master extension)
    ▼
 local server  http://127.0.0.1:8790/v1   ← starts inside Blender automatically
    │
-   ├── ComfyUI (if running)  → SDXL / FLUX images, Hunyuan3D-2 meshes, Wan 2.2 video, ACE-Step music
+   ├── ComfyUI (if running)  → SDXL / FLUX images, Hunyuan3D-2 meshes, Wan 2.2 video,
+   │                           Wan 2.1 VACE scene-to-video, ACE-Step music
    └── procedural engine     → no GPU, no downloads: seamless textures, PBR maps, test meshes, tones
 ```
 
 Every price quote is 0. Nothing leaves your computer unless you point the ComfyUI URL at
 another machine you own, or switch the credential source back to the Scenario cloud.
+
+## From Blender previs to a realistic shot
+
+Block out a shot in Blender (simple shapes, [MPFB](https://extensions.blender.org/add-ons/mpfb/)
+people, an animated camera), turn on **Depth pass** in Render Video and pick
+**Local Scene to Video**. Blender renders exact camera depth, and Wan 2.1 VACE paints a
+realistic clip that keeps your layout, camera move and timing. Guide:
+[`addon/docs/PREVIS_TO_FILM.md`](addon/docs/PREVIS_TO_FILM.md).
 
 ## Install
 
