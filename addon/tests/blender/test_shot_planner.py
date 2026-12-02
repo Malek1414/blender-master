@@ -305,7 +305,7 @@ class ShotPlannerTests(unittest.TestCase):
         self.assertEqual(self.scene.camera.name, "Blender Master Shot Camera")
         self.assertEqual(self.props.previous_camera, original.name)
         self.assertTrue(
-            self.sp.path_summary(self.scene).startswith("Scenario Shot Camera, 12 markers")
+            self.sp.path_summary(self.scene).startswith("Blender Master Shot Camera, 12 markers")
         )
         bpy.ops.scenario.shot_clear_path()
         self.assertIsNone(self.sp.shot_camera(self.scene))
