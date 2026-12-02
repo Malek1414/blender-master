@@ -1223,7 +1223,7 @@ class TrainedSectionTests(unittest.TestCase):
         self.release(self.lane)
         with (
             patch.object(self.defaults, "apply_pending", side_effect=RuntimeError("synthetic")),
-            self.assertLogs("scenario.pump", "ERROR") as logs,
+            self.assertLogs("blender_master.pump", "ERROR") as logs,
         ):
             pump._process()
             pump._process()
@@ -1241,7 +1241,7 @@ class TrainedSectionTests(unittest.TestCase):
                 self.defaults, "apply_pending", side_effect=RuntimeError("synthetic")
             )
 
-        with self.assertLogs("scenario.pump", "ERROR") as logs:
+        with self.assertLogs("blender_master.pump", "ERROR") as logs:
             with failing():
                 pump._process()
                 pump._process()
@@ -1273,7 +1273,7 @@ class TrainedSectionTests(unittest.TestCase):
         with (
             patch.object(self.trained, "write_slots", side_effect=shot_fails),
             patch.object(pump, "redraw") as redraw,
-            self.assertLogs("scenario.pump", "ERROR"),
+            self.assertLogs("blender_master.pump", "ERROR"),
         ):
             pump._process()
         self.assertEqual((self.lane.model_key, len(self.lane.trained)), (FLUX1, 2))

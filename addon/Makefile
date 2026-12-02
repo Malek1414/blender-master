@@ -13,7 +13,7 @@ UV ?= uv
 LINT_PATHS ?= .
 SMOKE_ARGS ?= --help
 
-.PHONY: sync test smoke test-blender build repo install install-isolated gui-check lint format knowledge mcp-docs check-rules lint-licence docs site hooks images images-check
+.PHONY: sync test smoke test-blender build repo install install-isolated gui-check lint format knowledge mcp-docs check-rules lint-licence docs hooks images images-check
 check-rules:
 	$(UV) run --locked --no-env-file python tools/check_rules.py
 lint-licence:
@@ -51,8 +51,6 @@ mcp-docs:
 docs:
 	$(UV) run --locked --no-env-file python tools/build_docs_html.py
 
-site:
-	$(UV) run --locked --no-env-file python tools/build_site.py $(SITE_ARGS)
 
 hooks:
 	$(UV) run --locked --no-env-file pre-commit install --hook-type pre-commit --hook-type commit-msg

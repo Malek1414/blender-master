@@ -7,6 +7,7 @@ A backend's ``run(model_id, params, context)`` returns a list of ``Output``.
 """
 
 import json
+import logging
 import random
 import time
 import urllib.error
@@ -17,6 +18,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import media
+
+log = logging.getLogger("blender_master.local_server")
 
 WORKFLOWS = Path(__file__).resolve().parent / "workflows"
 
@@ -37,12 +40,16 @@ class Canceled(Exception):
 
 class MissingWeights(JobFailed):
     def __init__(self, filename, folder, source):
+        # The addon shows plain words only, so the hint names the folder and the guide;
+        # the exact file name and download link go to the server log and errorDetails.
         super().__init__(
             "The ComfyUI model file for this generation is not installed",
-            "Download the listed model file into ComfyUI, then try again",
+            f"Put the file named in the Blender Master local server guide into the ComfyUI "
+            f"models {folder.replace('_', ' ')} folder, then try again",
             {"file": filename, "folder": f"ComfyUI/models/{folder}", "download": source},
         )
         self.filename = filename
+        log.warning("Missing ComfyUI model file %s in models/%s: %s", filename, folder, source)
 
 
 @dataclass
@@ -513,13 +520,13 @@ class ComfyBackend:
         return 25, 6.0, "dpmpp_2m"
 
     def _generate_images(self, prompt, width, height, seed, count, context, reference=None,
-                         strength=0.6, start=0.0, span=1.0):  # fmt: skip
+                         strength=0.6, start=0.0, span=1.0, negative=None):  # fmt: skip
         checkpoint = self.weight("image_checkpoint")
         steps, cfg, sampler = self._sampler_settings(checkpoint)
         values = {
             "checkpoint": checkpoint,
             "prompt": prompt,
-            "negative": "blurry, low quality, watermark, text",
+            "negative": negative or "blurry, low quality, watermark, text",
             "width": width,
             "height": height,
             "batch": count,
@@ -558,12 +565,19 @@ class ComfyBackend:
         height = _int(params, "height", 1024, 64, 4096) // 16 * 16
         maps = params.get("maps") if isinstance(params.get("maps"), list) else None
         reference = context.first_image("image")
+        # "Tileable" makes Stable Diffusion draw a grid of tiles; ask for one continuous
+        # close-up surface instead and let make_tileable handle the wrap.
         texture_prompt = (
-            f"{prompt}, seamless tileable texture, top-down flat lighting, PBR albedo, no shadows"
+            f"{prompt}, close-up of one continuous surface, flat top-down photo, "
+            "even diffuse lighting, material texture, high detail"
         )
         files = self._generate_images(
             texture_prompt, width, height, seed, _int(params, "numOutputs", 1, 1, 4), context,
             reference, _float(params, "imageStrength", 0.6, 0.0, 1.0), span=0.7,
+            negative=(
+                "tiles, tile grid, panels, squares, border, frame, seams, repeated pattern, "
+                "shadows, perspective, object, text, watermark, blurry, low quality"
+            ),
         )  # fmt: skip
         outputs = []
         for index, (_, data) in enumerate(files):

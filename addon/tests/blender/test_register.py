@@ -19,7 +19,9 @@ class RegisterTests(unittest.TestCase):
         ).group(1)
         self.assertEqual(mod.__version__, manifest)
         prefs = bpy.context.preferences.addons[addon_name()].preferences
-        self.assertEqual(prefs.bl_rna.properties["output_dir"].default, "~/Downloads/Scenario")
+        self.assertEqual(
+            prefs.bl_rna.properties["output_dir"].default, "~/Downloads/Blender Master"
+        )
         self.assertEqual(prefs.mcp_port, 9876)
         self.assertTrue(prefs.composer_enabled)
 

@@ -304,21 +304,51 @@ def resample_rgb(width, height, rgb, new_width, new_height):
     return bytes(out)
 
 
+def _seam_weights(size, band=1 / 6):
+    """Per-position weight of the original image in a 1D wrap blend.
+
+    The original keeps full weight except in a band at each border, where its
+    half-offset copy fades in to hide the wrap seam. The copy's own seam lies in the
+    middle, where its weight is 0. Weights must not be complementary between x and
+    x + size/2: that would make the result repeat every half size.
+    """
+    width = max(1.0, size * band)
+    weights = []
+    for i in range(size):
+        t = min(1.0, (min(i, size - 1 - i) + 0.5) / width)
+        weights.append(t * t * (3 - 2 * t))  # smoothstep keeps the transition soft
+    return weights
+
+
 def make_tileable(width, height, rgb):
-    """Blend an image with its half-offset copy so its edges wrap seamlessly."""
-    out = bytearray(len(rgb))
+    """Make an image wrap seamlessly: blend with a half-offset copy, one axis at a time.
+
+    Blending along x and then along y never places either copy's seam at full weight,
+    unlike a single 2D blend, which leaves the offset copy's middle cross visible where
+    it reaches the borders.
+    """
+    wx, wy = _seam_weights(width), _seam_weights(height)
     hx, hy = width // 2, height // 2
+    across = bytearray(len(rgb))
     for y in range(height):
-        wy = abs(y - (height - 1) / 2) / ((height - 1) / 2 or 1)
-        sy = (y + hy) % height
+        row = y * width
         for x in range(width):
-            wx = abs(x - (width - 1) / 2) / ((width - 1) / 2 or 1)
-            k = max(wx, wy) ** 4  # 0 in the middle, 1 at the edges
-            i = (y * width + x) * 3
-            j = (sy * width + (x + hx) % width) * 3
-            out[i] = int(rgb[i] * (1 - k) + rgb[j] * k)
-            out[i + 1] = int(rgb[i + 1] * (1 - k) + rgb[j + 1] * k)
-            out[i + 2] = int(rgb[i + 2] * (1 - k) + rgb[j + 2] * k)
+            k = wx[x]
+            i = (row + x) * 3
+            j = (row + (x + hx) % width) * 3
+            across[i] = int(rgb[i] * k + rgb[j] * (1 - k) + 0.5)
+            across[i + 1] = int(rgb[i + 1] * k + rgb[j + 1] * (1 - k) + 0.5)
+            across[i + 2] = int(rgb[i + 2] * k + rgb[j + 2] * (1 - k) + 0.5)
+    out = bytearray(len(rgb))
+    for y in range(height):
+        k = wy[y]
+        row, shifted = y * width, ((y + hy) % height) * width
+        for x in range(width):
+            i = (row + x) * 3
+            j = (shifted + x) * 3
+            out[i] = int(across[i] * k + across[j] * (1 - k) + 0.5)
+            out[i + 1] = int(across[i + 1] * k + across[j + 1] * (1 - k) + 0.5)
+            out[i + 2] = int(across[i + 2] * k + across[j + 2] * (1 - k) + 0.5)
     return bytes(out)
 
 

@@ -69,7 +69,7 @@ class CredentialTests(unittest.TestCase):
     def test_defaults_and_password_fields_are_registered(self):
         prefs = submodule("blender.runtime").prefs()
         properties = prefs.bl_rna.properties
-        self.assertEqual(properties["credential_source"].default, "PREFERENCES")
+        self.assertEqual(properties["credential_source"].default, "LOCAL")
         self.assertEqual(properties["project_id"].default, "")
         for field in ("api_key", "api_secret"):
             self.assertEqual(properties[field].subtype, "PASSWORD")

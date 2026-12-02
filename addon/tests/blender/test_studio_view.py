@@ -94,10 +94,11 @@ class StudioViewTests(unittest.TestCase):
         self.assertIs(studio[2], done)
         self.assertFalse(self.workflow.calls)
 
-    def test_every_page_labels_feedback_once_and_the_sidebar_keeps_its_heart(self):
+    def test_every_page_labels_the_issue_link_once_and_the_sidebar_keeps_its_icon(self):
+        # Blender Master sends no feedback; both places link to the issue tracker.
         panels = submodule("blender.panels")
-        labelled = call("scenario.send_feedback", text="Feedback", icon="HEART")
-        heart = call("scenario.send_feedback", text="", icon="HEART")
+        labelled = call("scenario.open_url", text="Report an issue", icon="URL")
+        heart = call("scenario.open_url", text="", icon="URL")
         for page, _, _ in self.studio.PAGES:
             with self.subTest(page):
                 self.view.page = page

@@ -56,6 +56,26 @@ Material jobs return the same asset types as Scenario's PATINA material models:
 `texture-smoothness`, `texture-metallic` and `texture-height`. Maps are derived from the
 texture's luminance with wrap-around neighbours, so they tile like the texture.
 
+## Quick setup that was tested
+
+On a MacBook with an Apple M2 and 24 GB of memory (Blender 5.2.2, ComfyUI 0.47.0,
+PyTorch 2.15 with Metal), with Stable Diffusion 1.5:
+
+```sh
+git clone --depth 1 https://github.com/comfyanonymous/ComfyUI.git && cd ComfyUI
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python torch torchvision torchaudio
+uv pip install --python .venv/bin/python -r requirements.txt
+curl -L -o models/checkpoints/v1-5-pruned-emaonly.safetensors \
+  https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors
+.venv/bin/python main.py --listen 127.0.0.1 --port 8188
+```
+
+The checkpoint is 4.3 GB under the CreativeML Open RAIL-M licence. With Engine on
+Auto, Blender Master then used ComfyUI for the Image and Material lanes: a 512 px image
+took about 40 seconds and a 512 px material set about 30 seconds. Use 512 px with
+Stable Diffusion 1.5; larger sizes need an SDXL checkpoint.
+
 ## Model files for ComfyUI
 
 All files below are free downloads. Put each one in the ComfyUI folder shown.

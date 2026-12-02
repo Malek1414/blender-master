@@ -1,40 +1,28 @@
+<h1 align="center">Blender Master</h1>
 <p align="center">
-  <a href="https://www.scenario.com/"><img src="docs/images/scenario-logo.png" height="84" alt="Scenario"></a>
-</p>
-<h1 align="center">Scenario for Blender</h1>
-<p align="center">
-  <a href="https://github.com/scenario-labs/blender-plugin/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/scenario-labs/blender-plugin"></a>
-  <a href="https://github.com/scenario-labs/blender-plugin/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/scenario-labs/blender-plugin/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="Licence GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
   <img alt="Blender 5.0 and later" src="https://img.shields.io/badge/Blender-5.0%2B-orange">
-  <a href="https://docs.scenario.com"><img alt="API documentation" src="https://img.shields.io/badge/documentation-api-black.svg"></a>
-  <a href="https://help.scenario.com"><img alt="App documentation" src="https://img.shields.io/badge/documentation-app-black.svg"></a>
-  <a href="https://mcp.scenario.com/docs"><img alt="MCP documentation" src="https://img.shields.io/badge/documentation-mcp-black.svg"></a>
-  <a href="https://scorecard.dev/viewer/?uri=github.com/scenario-labs/blender-plugin"><img alt="OpenSSF Scorecard" src="https://img.shields.io/ossf-scorecard/github.com/scenario-labs/blender-plugin?label=openssf+scorecard&style=flat"></a>
-  <a href="https://www.bestpractices.dev/en/projects/15531/passing"><img alt="OpenSSF Best Practices" src="https://img.shields.io/cii/level/15531?label=openssf+best+practices&style=flat"></a>
 </p>
 
-**Experimental.** Bring Scenario image, video, 3D, PBR material, audio and 360
-environment generation into Blender. Use scene captures and selected meshes as
-inputs, explore camera moves, and turn a written scene description into a greybox
-layout with Blockout. A compact composer, sidebar, expanded Studio view and local
-MCP server provide access from your scene. This is a Python extension with pinned
-SDK dependency wheels, licensed GPL-3.0-or-later. Read the
+**Experimental.** Free, local AI image, video, 3D, PBR material and audio generation
+inside Blender. Blender Master is a fork of
+[Scenario for Blender](https://github.com/scenario-labs/blender-plugin) that adds a
+built-in [local server](docs/LOCAL_SERVER.md): the same panels, composer, Studio view
+and agent (MCP) tools, with generations made on your computer through
+[ComfyUI](https://github.com/comfyanonymous/ComfyUI) or a procedural fallback, at no
+cost. The Scenario cloud remains available as an optional credential source. Read the
 [known limitations](docs/KNOWN_LIMITATIONS.md) before relying on a workflow.
 
-![The Scenario sidebar with all creation tabs and a clearly labelled offline Image example](docs/images/panel-image.png)
+This fork is not affiliated with, sponsored or endorsed by Scenario Inc. "Scenario" is
+a trademark of Scenario Inc.; see [TRADEMARKS.md](TRADEMARKS.md).
 
 ## Requirements
 
 - Blender 5.0 or later, as declared in the [extension manifest](blender_master/blender_manifest.toml).
-- A Scenario account with API access: [sign in](#authentication), or an API key and its secret. See
-  [Obtain your API key](https://docs.scenario.com/get-started/documentation/quick-start-guide/step-1-obtain-your-api-key)
-  and [Scenario help](https://help.scenario.com) for current account requirements.
-- An internet connection and Blender's **Allow Online Access** setting enabled
-  under Edit > Preferences > System > Network before contacting Scenario.
-- Scenario generations and prompt helpers consume Creative Units (CU). Review
-  the displayed estimate before Generate; models, parameters and references
-  affect the cost. See [costs](docs/USER_GUIDE.md#costs) and the limitations above.
+- Nothing else for the procedural engine. For real AI results, a running ComfyUI with
+  the open model files listed in the [local server guide](docs/LOCAL_SERVER.md).
+- Optional: a Scenario account, only for the Scenario cloud credential sources. Cloud
+  generations consume Creative Units (CU); local ones always cost 0.
 
 ## Install
 
@@ -93,15 +81,13 @@ Its manifest declares the permissions it uses and their reasons.
 
 ## Quick start
 
-In the 3D viewport, press **N** and open **Scenario**, or use the Scenario button
-in the viewport header. Pick a lane and model, enter a prompt, add any required
+In the 3D viewport, press **N** and open **Blender Master**, or use the Blender Master
+button in the viewport header. Pick a lane and model, enter a prompt, add any required
 reference and inspect the estimate before Generate. Results appear in Generations
 and your Output Folder, with actions for viewing or importing supported media.
 The [user guide](docs/USER_GUIDE.md) describes each lane and its controls.
 
-To rate the extension or tell Scenario what to improve, use the heart in the
-Scenario panel or **Feedback** in Studio. **Share anonymous usage data**, in the
-extension's preferences, stays off unless you turn it on.
+Blender Master sends no usage data or feedback. Report problems as GitHub issues.
 
 ## Features
 
@@ -167,17 +153,13 @@ linked docs. Blender stores saved API keys in its preferences, not an OS keychai
 
 ## What leaves your machine
 
-Cost previews send prompts and parameters to `https://api.cloud.scenario.com`
-while you edit, before Generate. Upload reference sends files, scene captures or
-exported meshes; generation and prompt tools spend credits. Catalogs, thumbnails
-and result previews load from Scenario; cloud history and Library assets load
-when requested. Anonymous usage data, off by default, and feedback you send go
-to `blender.scenario.com`; browser sign-in exchanges and refreshes its tokens with
-`clerk.scenario.com`. Saved keys, prompts, job state and media remain in
-Blender preferences, extension storage or output files. Connected local agents
-can read your scene and request paid work using your account. Read
-[Privacy and data handling](docs/PRIVACY.md) for destinations, storage, clipboard
-use and current limits.
+With the default **Local** credential source, nothing: prompts, references and results
+go to the local server on `127.0.0.1` and to the ComfyUI address you configure. Blender
+Master sends no usage data or feedback. With a **Scenario cloud** credential source,
+cost previews, uploads and generations go to `https://api.cloud.scenario.com` as in
+upstream Scenario for Blender, and browser sign-in talks to `clerk.scenario.com`. Read
+[Privacy and data handling](docs/PRIVACY.md) for the cloud path's destinations, storage
+and limits.
 
 ## Documentation
 

@@ -274,3 +274,44 @@ def test_adapter_quotes_and_submits_against_the_local_server(server):
             time.sleep(0.1)
         assets = adapter.bulk_assets(adapter.job(job["jobId"])["metadata"]["assetIds"])
         assert all(a["status"] == "success" for a in assets.values())
+
+
+def test_tiling_hides_bright_borders_and_wraps_without_a_seam():
+    # A generated texture often has a bright frame; neither copy's seam may show.
+    width = height = 64
+    rgb = bytearray()
+    for y in range(height):
+        for x in range(width):
+            edge = x in (0, width - 1) or y in (0, height - 1)
+            value = 255 if edge else 40 + x  # a horizontal ramp inside a white frame
+            rgb += bytes((value, value, value))
+    out = media.make_tileable(width, height, bytes(rgb))
+
+    def at(x, y):
+        return out[(y * width + x) * 3]
+
+    assert max(out[0::3]) < 120, "the white frame leaked into the tiled image"
+    for y in range(height):
+        assert abs(at(0, y) - at(width - 1, y)) <= 3
+    for x in range(width):
+        assert abs(at(x, 0) - at(x, height - 1)) <= 3
+
+
+def test_tiling_does_not_repeat_the_texture_every_half_size():
+    # A half-offset blend with complementary weights repeats every half width; the
+    # middle of the result must stay the generated image itself.
+    import random
+
+    rng = random.Random(7)
+    width = height = 64
+    rgb = bytes(rng.randrange(256) for _ in range(width * height * 3))
+    out = media.make_tileable(width, height, rgb)
+    half = width // 2
+    differences = [
+        abs(out[(y * width + x) * 3] - out[(y * width + x + half) * 3])
+        for y in range(height)
+        for x in range(half)
+    ]
+    assert sum(differences) / len(differences) > 30
+    middle = (height // 2 * width + half) * 3
+    assert out[middle : middle + 3] == rgb[middle : middle + 3]

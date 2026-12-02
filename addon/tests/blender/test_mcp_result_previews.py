@@ -260,7 +260,7 @@ class McpResultPreviewTests(unittest.TestCase):
                 {
                     "still": {
                         "state": "ready",
-                        "source": "blender_master",
+                        "source": "scenario",
                         "media_type": "image/png",
                         "width": 320,
                         "height": 180,
@@ -270,7 +270,7 @@ class McpResultPreviewTests(unittest.TestCase):
             ),
         )
         missing = sound["renditions"]["still"]
-        self.assertEqual((missing["state"], missing["source"]), ("missing", "blender_master"))
+        self.assertEqual((missing["state"], missing["source"]), ("missing", "scenario"))
         self.assertIn("no preview", missing["reason"])
         self.assertNotIn("envelope", sound["renditions"])  # Only Waveform or envelope=true.
         local = image["renditions"]["still"]

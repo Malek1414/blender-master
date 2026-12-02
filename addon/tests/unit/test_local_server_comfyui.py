@@ -125,7 +125,10 @@ def test_material_derives_maps_from_the_comfyui_texture(tmp_path, comfy):
         handle.stop()
     assert job["status"] == "success", job["metadata"]
     assert len(job["metadata"]["assetIds"]) == 6
-    assert "seamless tileable texture" in FakeComfy.prompts[-1]["2"]["inputs"]["text"]
+    workflow = FakeComfy.prompts[-1]
+    # One continuous surface, never "tiles": the server makes the texture wrap itself.
+    assert "continuous surface" in workflow["2"]["inputs"]["text"]
+    assert "tile grid" in workflow["3"]["inputs"]["text"]
 
 
 def test_missing_weights_fail_in_comfyui_mode_and_fall_back_in_auto(tmp_path, comfy):

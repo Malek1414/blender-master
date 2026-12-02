@@ -686,8 +686,10 @@ class FeedbackTests(unittest.TestCase):
         self.assertIn({"text": self.core.UNREACHABLE.text, "icon": "ERROR"}, labels)
 
     def test_entry_points_in_the_sidebar_and_the_preferences(self):
+        # Blender Master sends no feedback: both entry points open the issue tracker.
         panels = submodule("blender.panels")
         prefs_module = submodule("prefs")
+        issues = "https://github.com/Malek1414/blender-master/issues"
         with online_access(True):
             for valid in (True, False):
                 with (
@@ -699,36 +701,19 @@ class FeedbackTests(unittest.TestCase):
                     layout = Mock()
                     self.assertEqual(panels.draw_account_strip(layout, bpy.context), valid)
                     layout.row.return_value.operator.assert_any_call(
-                        "scenario.send_feedback", text="", icon="HEART"
+                        "scenario.open_url", text="", icon="URL"
                     )
-        for online, status in ((True, None), (True, ("Sent", True)), (False, ("Lost", False))):
-            with self.subTest(online=online, status=status):
-                self.feedback._status = status and (*status, self.feedback._clock())
-                owner = SimpleNamespace(
-                    layout=Mock(),
-                    credential_source="PREFERENCES",
-                    composer_enabled=True,
-                    share_usage=False,
-                )
-                with (
-                    patch.object(prefs_module.updates, "draw"),
-                    patch.object(self.runtime, "online", return_value=online),
-                ):
-                    prefs_module.ScenarioPreferences.draw(owner, bpy.context)
-                box = owner.layout.box.return_value
-                box.label.assert_any_call(text="Usage data and feedback", icon="FUND")
-                box.operator.assert_any_call(
-                    "scenario.send_feedback", text="Send feedback...", icon="HEART"
-                )
-                drawn = [call.kwargs for call in box.label.call_args_list]
-                if status is not None:
-                    icon = "CHECKMARK" if status[1] else "ERROR"
-                    self.assertIn({"text": status[0], "icon": icon}, drawn)
-                notice = {
-                    "text": "Nothing is sent while Allow Online Access is off",
-                    "icon": "ERROR",
-                }
-                self.assertEqual(notice in drawn, not online)
+                    self.assertEqual(layout.row.return_value.operator.return_value.url, issues)
+        owner = SimpleNamespace(
+            layout=Mock(), credential_source="PREFERENCES", composer_enabled=True, share_usage=False
+        )
+        with patch.object(prefs_module.updates, "draw"):
+            prefs_module.ScenarioPreferences.draw(owner, bpy.context)
+        box = owner.layout.box.return_value
+        box.label.assert_any_call(text="Privacy", icon="LOCKED")
+        box.operator.assert_any_call(
+            "scenario.open_url", text="Report an issue on GitHub", icon="URL"
+        )
 
     def test_the_sidebar_shows_the_outcome_without_credentials(self):
         panels = submodule("blender.panels")

@@ -137,7 +137,9 @@ def feedback_in_header():
 def draw_feedback_heart(row):
     """The compact sidebar's way to Send feedback; Studio labels it in its top row."""
     if not _feedback_in_header:
-        row.operator("scenario.send_feedback", text="", icon="HEART")
+        row.operator(
+            "scenario.open_url", text="", icon="URL"
+        ).url = "https://github.com/Malek1414/blender-master/issues"
 
 
 def thumbnail(path):

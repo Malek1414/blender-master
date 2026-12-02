@@ -145,7 +145,9 @@ def _draw_page(layout, context, width):
     header.label(text=context.scene.name, icon="SCENE_DATA")
     feedback = header.row()
     feedback.alignment = "RIGHT"  # its own width at the right, not a third of the row
-    feedback.operator("scenario.send_feedback", text="Feedback", icon="HEART")
+    feedback.operator(
+        "scenario.open_url", text="Report an issue", icon="URL"
+    ).url = "https://github.com/Malek1414/blender-master/issues"
     layout.label(text="Press Esc or click outside to return to the viewport")
     identifiers = tuple(item[0] for item in PAGES)
     rows = (

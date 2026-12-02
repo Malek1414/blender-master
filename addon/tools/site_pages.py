@@ -6,14 +6,13 @@ The pages live in `repo/` beside the handbook. They inline docs/site.css and the
 wordmark, so they render without the handbook's copied images.
 """
 
-import base64
 import html
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REPOSITORY_URL = "https://blender.scenario.com/repo/index.json"
-RELEASES_URL = "https://github.com/scenario-labs/blender-plugin/releases"
+REPOSITORY_URL = "https://github.com/Malek1414/blender-master/releases"
+RELEASES_URL = "https://github.com/Malek1414/blender-master/releases"
 PLATFORMS = {
     "linux-x64": "Linux x64",
     "windows-x64": "Windows x64",
@@ -21,21 +20,7 @@ PLATFORMS = {
     "macos-arm64": "macOS Apple silicon",
     "macos-x64": "macOS Intel",
 }
-# The same favicons as mcp.scenario.com, in light and dark variants.
-FAVICONS = [
-    ("icon", "favicon-16x16.png", "16x16", "light"),
-    ("icon", "favicon-dark-16x16.png", "16x16", "dark"),
-    ("icon", "favicon-32x32.png", "32x32", "light"),
-    ("icon", "favicon-dark-32x32.png", "32x32", "dark"),
-    ("icon", "favicon-196x196.png", "196x196", "light"),
-    ("icon", "favicon-dark-196x196.png", "196x196", "dark"),
-    ("apple-touch-icon", "apple-touch-icon.png", "152x152", None),
-]
-# Vercel Web Analytics, as in the handbook template; vercel.json serves the script.
-ANALYTICS = """<script>
-window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-</script>
-<script defer src="/handbook/page.js"></script>"""
+ANALYTICS = ""
 DOWNLOADS_SCRIPT = """<script>
 document.addEventListener("click", async event => {
   const button = event.target.closest("button[data-copy]");
@@ -62,31 +47,13 @@ def _style():
     return style
 
 
-def _wordmark():
-    data = (ROOT / "docs/images/scenario-wordmark.svg").read_bytes()
-    return "data:image/svg+xml;base64," + base64.b64encode(data).decode("ascii")
-
-
-def _favicons():
-    links = []
-    for rel, name, sizes, scheme in FAVICONS:
-        data = base64.b64encode((ROOT / "docs/images" / name).read_bytes()).decode("ascii")
-        media = f' type="image/png" media="(prefers-color-scheme: {scheme})"' if scheme else ""
-        links.append(
-            f'<link rel="{rel}" href="data:image/png;base64,{data}" sizes="{sizes}"{media}>'
-        )
-    return "\n".join(links)
-
-
 def _page(title, body, *, script=""):
-    logo = _wordmark()
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
-{_favicons()}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -98,27 +65,22 @@ def _page(title, body, *, script=""):
 <header class="site-header">
   <div class="bar">
     <a class="brand" href="../">
-      <img src="{logo}" alt="Scenario" width="112" height="28">
-      <span class="chip product">Blender</span>
+      <span class="chip product">Blender Master</span>
     </a>
     <nav class="site-nav" aria-label="Site">
       <a class="optional" href="../#install">Install</a>
       <a href="./" aria-current="page">Downloads</a>
       <a class="optional" href="{RELEASES_URL}">Changelog</a>
-      <a class="optional" href="https://github.com/scenario-labs/blender-plugin">GitHub</a>
-      <a class="button" href="https://app.scenario.com/">App Login</a>
+      <a class="optional" href="https://github.com/Malek1414/blender-master">GitHub</a>
     </nav>
   </div>
 </header>
 {body}
 <footer class="site-footer">
   <div class="bar">
-    <img src="{logo}" alt="Scenario" width="92" height="23">
     <a href="../">Handbook</a>
-    <a href="https://github.com/scenario-labs/blender-plugin">Source on GitHub</a>
-    <a href="https://github.com/scenario-labs/blender-plugin/blob/main/CHANGELOG.md">Release notes</a>
-    <a href="https://github.com/scenario-labs/blender-plugin/blob/main/docs/PRIVACY.md">Privacy</a>
-    <span class="legal">GPL-3.0-or-later · Scenario is a trademark of Scenario Inc.</span>
+    <a href="https://github.com/Malek1414/blender-master">Source on GitHub</a>
+    <span class="legal">GPL-3.0-or-later · A fork of Scenario for Blender, not affiliated with Scenario Inc.</span>
   </div>
 </footer>
 {script}

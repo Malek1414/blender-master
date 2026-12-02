@@ -202,7 +202,8 @@ class DesktopOpenTests(unittest.TestCase):
         type(preferences).draw(Preferences(preferences, layout), bpy.context)
         links = [
             ("Create a key in the portal", prefs_module.PORTAL_KEYS_URL),
-            ("Update guide", updates.GUIDE_URL + "#updates"),
+            ("Report an issue on GitHub", prefs_module.ISSUES_URL),
+            ("Update guide", updates.GUIDE_URL + "#install"),
             ("Release ZIPs", updates.RELEASES_URL),
         ]
         self.assertEqual(layout.opens(), links)

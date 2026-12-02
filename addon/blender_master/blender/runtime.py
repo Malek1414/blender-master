@@ -222,7 +222,7 @@ STARTED_OFFLINE = "Blender started in offline mode (--offline-mode); restart it 
 def local_backend():
     """True when generations run on this computer through the local server."""
     p = prefs()
-    return getattr(p, "credential_source", "LOCAL") == "LOCAL"
+    return p is not None and getattr(p, "credential_source", "LOCAL") == "LOCAL"
 
 
 def local_port():
@@ -352,7 +352,8 @@ def set_browser_session(session):
 
 def credentials():
     p = prefs()
-    source = p.credential_source if p else "LOCAL"
+    # Missing preferences fail closed: no source is valid without the registered extension.
+    source = p.credential_source if p else "PREFERENCES"
     account = None
     if source == "BROWSER":
         session = browser_session()

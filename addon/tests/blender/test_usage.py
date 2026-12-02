@@ -119,14 +119,15 @@ class UsageTests(unittest.TestCase):
     def used(self, outcome, **extra):
         return ("operator_used", {"operator": "scenario.usage_probe", "outcome": outcome, **extra})
 
-    def test_preference_is_off_by_default_and_drawn_in_its_own_box(self):
+    def test_preferences_state_that_nothing_is_shared(self):
+        # Blender Master sends no usage data: the preference stays off and is not drawn.
         self.assertFalse(self.prefs.bl_rna.properties["share_usage"].default)
         prefs_module = submodule("prefs")
-        for enabled, online in ((False, False), (True, True), (True, False)):
+        for online in (False, True):
             owner = SimpleNamespace(
                 layout=Mock(), credential_source="PREFERENCES", composer_enabled=True
             )
-            owner.share_usage = enabled
+            owner.share_usage = True
             runtime = submodule("blender.runtime")
             with (
                 patch.object(prefs_module.updates, "draw"),
@@ -134,14 +135,11 @@ class UsageTests(unittest.TestCase):
             ):
                 prefs_module.ScenarioPreferences.draw(owner, bpy.context)
             box = owner.layout.box.return_value
-            box.prop.assert_any_call(owner, "share_usage")
-            box.label.assert_any_call(text="Usage data and feedback", icon="FUND")
-            notice = "Nothing is sent while Allow Online Access is off"
-            drawn = [call.kwargs.get("text") for call in box.label.call_args_list]
-            self.assertEqual(notice in drawn, not online)
-        self.assertIn(
-            "FUND", bpy.types.UILayout.bl_rna.functions["label"].parameters["icon"].enum_items
-        )
+            drawn_props = [call.args[1] for call in box.prop.call_args_list if len(call.args) > 1]
+            self.assertNotIn("share_usage", drawn_props)
+            box.label.assert_any_call(
+                text="Blender Master sends no usage data or feedback anywhere", icon="INFO"
+            )
 
     def test_turning_sharing_on_and_off_manages_the_install_id_and_sender(self):
         with online_access(True):

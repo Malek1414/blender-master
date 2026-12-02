@@ -6,9 +6,11 @@ import bpy
 
 from .. import __version__
 
-GUIDE_URL = "https://blender.scenario.com/"
-REPOSITORY_URL = GUIDE_URL + "repo/index.json"
-RELEASES_URL = "https://github.com/scenario-labs/blender-plugin/releases"
+GUIDE_URL = "https://github.com/Malek1414/blender-master"
+RELEASES_URL = GUIDE_URL + "/releases"
+# Each release attaches the Blender extension repository index built by `make repo`;
+# GitHub redirects this URL to the newest release's copy.
+REPOSITORY_URL = RELEASES_URL + "/latest/download/index.json"
 
 
 def official_repository(context):
@@ -21,7 +23,7 @@ def official_repository(context):
 class SCENARIO_OT_setup_updates(bpy.types.Operator):
     bl_idname = "scenario.setup_updates"
     bl_label = "Set up official repository"
-    bl_description = "Add the official Scenario repository to Blender's extension manager"
+    bl_description = "Add the Blender Master release repository to Blender's extension manager"
 
     @classmethod
     def poll(cls, context):
@@ -107,7 +109,7 @@ def draw(layout, context):
         box.label(text="Use a release ZIP to update this copy and retain its settings")
     box.label(text="Choose updates in Get Extensions; restart Blender if requested")
     row = box.row(align=True)
-    row.operator("scenario.open_url", text="Update guide", icon="HELP").url = GUIDE_URL + "#updates"
+    row.operator("scenario.open_url", text="Update guide", icon="HELP").url = GUIDE_URL + "#install"
     row.operator("scenario.open_url", text="Release ZIPs", icon="URL").url = RELEASES_URL
 
 
