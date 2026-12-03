@@ -174,7 +174,6 @@ cross the network.
 | With ComfyUI stopped, Scene to Video said "This ComfyUI is too old", and kept saying so after ComfyUI started | A failed node lookup was cached as "node missing" | An unreachable ComfyUI now fails with "ComfyUI is not answering at <url>" (in Auto mode the job falls back to the preview), and failed lookups are not cached |
 | `ModuleNotFoundError: blender_master` in the run script | `addon/` not on the import path | Run with `PYTHONPATH=$PWD` from `addon/` |
 | `timeout` command not found on macOS | GNU coreutils is not installed by default | Use the script's own time limit, or `gtimeout` from Homebrew |
-| Generated video looked like the prompt but ignored the cloud-style instructions | Local models got the long Seedance/Prompt Spark template | Local models now get the plain look text (`render_prompt.local_prompt`) and no Prompt Spark |
 
 ## 7. Settings worth knowing
 
