@@ -122,6 +122,8 @@ second (Wan's rate, so motion keeps its speed), at most 81 frames (5 seconds), a
 on the long side (1280 px with Resolution 720p, which needs the 14B file). It needs
 `ffmpeg` on the `PATH` and a ComfyUI recent enough to have the `WanVaceToVideo`,
 `LoadVideo` and `GetVideoComponents` nodes. See [PREVIS_TO_FILM.md](PREVIS_TO_FILM.md).
+Measured times, the exact download commands and known problems are in
+[COMFYUI_RUNBOOK.md](COMFYUI_RUNBOOK.md).
 
 The workflows use ComfyUI core nodes only. They are API-format JSON files in
 `blender_master/local_server/workflows/` and can be edited. Video frames come back

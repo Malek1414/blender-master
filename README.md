@@ -40,7 +40,8 @@ Block out a shot in Blender (simple shapes, [MPFB](https://extensions.blender.or
 people, an animated camera), turn on **Depth pass** in Render Video and pick
 **Local Scene to Video**. Blender renders exact camera depth, and Wan 2.1 VACE paints a
 realistic clip that keeps your layout, camera move and timing. Guide:
-[`addon/docs/PREVIS_TO_FILM.md`](addon/docs/PREVIS_TO_FILM.md).
+[`addon/docs/PREVIS_TO_FILM.md`](addon/docs/PREVIS_TO_FILM.md). The tested ComfyUI setup,
+model downloads and measured times: [`addon/docs/COMFYUI_RUNBOOK.md`](addon/docs/COMFYUI_RUNBOOK.md).
 
 ## Install
 

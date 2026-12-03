@@ -47,6 +47,9 @@ too, so agents can drive it through the MCP server.
 | NVIDIA GPU with 24 GB+, 14B VACE | The quality the online demos show; 720p possible. |
 | No GPU / ComfyUI not running | The built-in preview colours the depth clip by the prompt. Not realistic; it shows the pipeline works. |
 
+The test run behind this table, with the setup commands and timings, is in
+[COMFYUI_RUNBOOK.md](COMFYUI_RUNBOOK.md).
+
 ComfyUI does not have to run on the same computer: set **ComfyUI URL** in the
 preferences to a machine you own (forward the port over SSH or a VPN).
 

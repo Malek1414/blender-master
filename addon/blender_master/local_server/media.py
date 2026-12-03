@@ -994,9 +994,17 @@ def video_probe(data):
         try:
             reply = subprocess.run(
                 [
-                    probe, "-v", "error", "-select_streams", "v:0", "-count_frames",
-                    "-show_entries", "stream=width,height,r_frame_rate,nb_read_frames",
-                    "-of", "json", str(source),
+                    probe,
+                    "-v",
+                    "error",
+                    "-select_streams",
+                    "v:0",
+                    "-count_frames",
+                    "-show_entries",
+                    "stream=width,height,r_frame_rate,nb_read_frames",
+                    "-of",
+                    "json",
+                    str(source),
                 ],  # fmt: skip
                 check=True,
                 capture_output=True,

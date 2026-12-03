@@ -38,6 +38,10 @@ class Canceled(Exception):
     pass
 
 
+class Unreachable(JobFailed):
+    """ComfyUI did not answer; auto mode falls back to the procedural backend."""
+
+
 class MissingWeights(JobFailed):
     def __init__(self, filename, folder, source):
         # The addon shows plain words only, so the hint names the folder and the guide;
@@ -445,13 +449,19 @@ class ComfyBackend:
             return False
 
     def object_info(self, node):
+        # Only real answers are cached: asked before ComfyUI started, a node must not
+        # stay "missing" once it runs.
         if node not in self._info:
             try:
-                self._info[node] = self._json(f"/object_info/{urllib.parse.quote(node)}").get(
-                    node, {}
-                )
-            except (OSError, ValueError):
-                self._info[node] = {}
+                reply = self._json(f"/object_info/{urllib.parse.quote(node)}")
+            except OSError:
+                raise Unreachable(
+                    f"ComfyUI is not answering at {self.url}",
+                    "Start ComfyUI, or check the ComfyUI URL in the preferences",
+                ) from None
+            except ValueError:
+                return {}
+            self._info[node] = reply.get(node, {})
         return self._info[node]
 
     def has_node(self, node):

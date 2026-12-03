@@ -9,7 +9,15 @@ import traceback
 from concurrent.futures import ThreadPoolExecutor
 
 from . import catalog
-from .backends import Canceled, ComfyBackend, Context, JobFailed, MissingWeights, ProceduralBackend
+from .backends import (
+    Canceled,
+    ComfyBackend,
+    Context,
+    JobFailed,
+    MissingWeights,
+    ProceduralBackend,
+    Unreachable,
+)
 from .store import Store, new_id, now, safe_id
 
 log = logging.getLogger("blender_master.local_server")
@@ -222,7 +230,7 @@ class Engine:
             context = Context(self._inputs(params), progress, canceled)
             try:
                 outputs = backend.run(model_id, params, context)
-            except (MissingWeights, OSError) as error:
+            except (MissingWeights, Unreachable, OSError) as error:
                 if self.mode != "auto" or backend is self.procedural:
                     raise
                 notes = {

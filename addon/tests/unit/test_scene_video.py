@@ -3,6 +3,7 @@
 """Local Scene to Video: a Blender clip (depth pass) to a shot, on Wan VACE or the preview."""
 
 import json
+import socket
 import threading
 import time
 import urllib.parse
@@ -10,11 +11,10 @@ import urllib.request
 from http.server import ThreadingHTTPServer
 
 import pytest
+from test_local_server_comfyui import FakeComfy
 
 from blender_master.core.api import catalog as addon_catalog
 from blender_master.local_server import backends, media, start
-
-from test_local_server_comfyui import FakeComfy
 
 needs_ffmpeg = pytest.mark.skipif(not media.ffmpeg_path(), reason="needs ffmpeg")
 MODEL = "model_local-scene-video"
@@ -279,3 +279,38 @@ def test_a_timeout_stops_the_comfyui_job_and_video_gets_a_longer_limit():
     finally:
         server.shutdown()
         server.server_close()
+
+
+def _closed_port():
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1]
+
+
+def test_a_stopped_comfyui_says_so_instead_of_too_old(tmp_path):
+    handle = start(
+        port=0,
+        data_dir=tmp_path,
+        backend="comfyui",
+        comfyui_url=f"http://127.0.0.1:{_closed_port()}",
+    )
+    try:
+        job, _ = _run(
+            handle,
+            lambda sdk: {"prompt": "x", "video": _upload(sdk, depth_clip(), "video/mp4", "d.mp4")},
+        )
+    finally:
+        handle.stop()
+    assert job["status"] == "failure"
+    assert job["metadata"]["error"].startswith("ComfyUI is not answering at http://127.0.0.1:")
+    assert "Start ComfyUI" in job["metadata"]["hint"]
+
+
+def test_node_lookups_are_not_cached_while_comfyui_is_down(vace):
+    port = urllib.parse.urlsplit(vace).port
+    comfy = backends.ComfyBackend(f"http://127.0.0.1:{_closed_port()}")
+    with pytest.raises(backends.Unreachable):
+        comfy.has_node("WanVaceToVideo")
+    assert comfy._info == {}
+    comfy.url = f"http://127.0.0.1:{port}"  # ComfyUI came up
+    assert comfy.has_node("WanVaceToVideo")
